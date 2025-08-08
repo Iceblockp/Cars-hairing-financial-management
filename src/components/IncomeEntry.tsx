@@ -1,44 +1,36 @@
-import React, { useState, useEffect } from 'react';
-import { Car, Income, Route } from '../types';
-import { db } from '../utils/database';
-import { formatMMK } from '../utils/currency';
-import { Plus, MapPin, Users, DollarSign } from 'lucide-react';
-import { format } from 'date-fns';
+import React, { useState } from "react";
+import { Income, Route } from "../types";
+import { formatMMK } from "../utils/currency";
+import { useCars, useIncome, useAddIncome } from "../hooks/useQuery";
+import { Plus, MapPin, Users, DollarSign, Filter } from "lucide-react";
+import { format } from "date-fns";
+import { db } from "../utils/database";
 
 export const IncomeEntry: React.FC = () => {
-  const [cars, setCars] = useState<Car[]>([]);
+  // Filters state
+  const [filters, setFilters] = useState({
+    carId: "all",
+    period: "month",
+    date: new Date(),
+  });
+  const [showFilters, setShowFilters] = useState(false);
   const [routes, setRoutes] = useState<Route[]>([]);
-  const [recentIncome, setRecentIncome] = useState<Income[]>([]);
   const [showIncomeForm, setShowIncomeForm] = useState(false);
   const [newIncome, setNewIncome] = useState({
-    carId: '',
-    type: 'route' as 'route' | 'passenger' | 'other',
+    carId: "",
+    type: "route" as "route" | "passenger" | "other",
     amount: 0,
-    description: '',
-    fromCity: '',
-    toCity: '',
+    description: "",
+    fromCity: "",
+    toCity: "",
     passengerCount: 0,
-    date: format(new Date(), 'yyyy-MM-dd')
+    date: format(new Date(), "yyyy-MM-dd"),
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    try {
-      const carsData = await db.getCars();
-      setCars(carsData);
-      
-      // Load recent income (last 10 entries)
-      const today = new Date();
-      const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
-      const incomeData = await db.getIncomeByDateRange(thirtyDaysAgo, today);
-      setRecentIncome(incomeData.slice(-10).reverse());
-    } catch (error) {
-      console.error('Error loading data:', error);
-    }
-  };
+  // React Query hooks
+  const { data: cars = [] } = useCars();
+  const { data: income = [], isLoading: incomeLoading } = useIncome(filters);
+  const addIncomeMutation = useAddIncome();
 
   const handleCarChange = async (carId: string) => {
     setNewIncome({ ...newIncome, carId });
@@ -46,14 +38,14 @@ export const IncomeEntry: React.FC = () => {
       const carRoutes = await db.getRoutesByCarId(carId);
       setRoutes(carRoutes);
     } catch (error) {
-      console.error('Error loading routes:', error);
+      console.error("Error loading routes:", error);
     }
   };
 
   const handleAddIncome = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const income: Income = {
+      const incomeData: Income = {
         id: Date.now().toString(),
         carId: newIncome.carId,
         type: newIncome.type,
@@ -62,47 +54,52 @@ export const IncomeEntry: React.FC = () => {
         fromCity: newIncome.fromCity || undefined,
         toCity: newIncome.toCity || undefined,
         passengerCount: newIncome.passengerCount || undefined,
-        date: new Date(newIncome.date)
+        date: new Date(newIncome.date),
       };
-      
-      await db.addIncome(income);
-      setRecentIncome([income, ...recentIncome.slice(0, 9)]);
+
+      await addIncomeMutation.mutateAsync(incomeData);
       setNewIncome({
-        carId: '',
-        type: 'route',
+        carId: "",
+        type: "route",
         amount: 0,
-        description: '',
-        fromCity: '',
-        toCity: '',
+        description: "",
+        fromCity: "",
+        toCity: "",
         passengerCount: 0,
-        date: format(new Date(), 'yyyy-MM-dd')
+        date: format(new Date(), "yyyy-MM-dd"),
       });
       setShowIncomeForm(false);
-      alert('ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ');
+      alert("ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ");
     } catch (error) {
-      console.error('Error adding income:', error);
-      alert('ဝင်ငွေထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်');
+      console.error("Error adding income:", error);
+      alert("ဝင်ငွေထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်");
     }
   };
 
   const getCarName = (carId: string) => {
-    const car = cars.find(c => c.id === carId);
-    return car ? car.name : 'Unknown Car';
+    const car = cars.find((c) => c.id === carId);
+    return car ? car.name : "Unknown Car";
   };
 
   const getIncomeTypeText = (type: string) => {
     switch (type) {
-      case 'route': return 'လမ်းကြောင်း';
-      case 'passenger': return 'ခရီးသည်';
-      case 'other': return 'အခြား';
-      default: return type;
+      case "route":
+        return "လမ်းကြောင်း";
+      case "passenger":
+        return "ခရီးသည်";
+      case "other":
+        return "အခြား";
+      default:
+        return type;
     }
   };
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">ဝင်ငွေ ထည့်သွင်းမှု</h1>
+        <h1 className="text-3xl font-bold text-gray-900">
+          ဝင်ငွေ ထည့်သွင်းမှု
+        </h1>
         <button
           onClick={() => setShowIncomeForm(true)}
           className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
@@ -112,11 +109,120 @@ export const IncomeEntry: React.FC = () => {
         </button>
       </div>
 
+      {/* Filters Section */}
+      <div className="mb-6 bg-white rounded-lg shadow-md p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">စစ်ထုတ်မှု</h3>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center space-x-2 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+          >
+            <Filter className="h-4 w-4" />
+            <span>စစ်ထုတ်ရန်</span>
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ကား ရွေးချယ်ပါ
+              </label>
+              <select
+                value={filters.carId}
+                onChange={(e) =>
+                  setFilters({ ...filters, carId: e.target.value })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="all">အားလုံး</option>
+                {cars.map((car) => (
+                  <option key={car.id} value={car.id}>
+                    {car.name} ({car.plateNumber})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ကာလ
+              </label>
+              <select
+                value={filters.period}
+                onChange={(e) =>
+                  setFilters({ ...filters, period: e.target.value })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="today">ယနေ့</option>
+                <option value="month">ဤလ</option>
+                <option value="year">ဤနှစ်</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ရက်စွဲ
+              </label>
+              <input
+                type={
+                  filters.period === "today"
+                    ? "date"
+                    : filters.period === "month"
+                    ? "month"
+                    : "number"
+                }
+                value={
+                  filters.period === "today"
+                    ? format(filters.date, "yyyy-MM-dd")
+                    : filters.period === "month"
+                    ? format(filters.date, "yyyy-MM")
+                    : filters.date.getFullYear().toString()
+                }
+                onChange={(e) => {
+                  let newDate: Date;
+                  if (filters.period === "today") {
+                    newDate = new Date(e.target.value);
+                  } else if (filters.period === "month") {
+                    const [year, month] = e.target.value.split("-");
+                    newDate = new Date(parseInt(year), parseInt(month) - 1, 1);
+                  } else {
+                    newDate = new Date(parseInt(e.target.value), 0, 1);
+                  }
+                  setFilters({ ...filters, date: newDate });
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
+          <span>
+            {filters.carId === "all"
+              ? "အားလုံး"
+              : cars.find((c) => c.id === filters.carId)?.name}{" "}
+            -
+            {filters.period === "today"
+              ? " ယနေ့"
+              : filters.period === "month"
+              ? " ဤလ"
+              : " ဤနှစ်"}
+          </span>
+          <span>
+            {incomeLoading ? "ရှာနေသည်..." : `${income.length} ဝင်ငွေ`}
+          </span>
+        </div>
+      </div>
+
       {/* Income Form Modal */}
       {showIncomeForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">ဝင်ငွေအသစ် ထည့်သွင်းရန်</h2>
+            <h2 className="text-xl font-semibold mb-4">
+              ဝင်ငွေအသစ် ထည့်သွင်းရန်
+            </h2>
             <form onSubmit={handleAddIncome} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -143,7 +249,12 @@ export const IncomeEntry: React.FC = () => {
                 </label>
                 <select
                   value={newIncome.type}
-                  onChange={(e) => setNewIncome({ ...newIncome, type: e.target.value as 'route' | 'passenger' | 'other' })}
+                  onChange={(e) =>
+                    setNewIncome({
+                      ...newIncome,
+                      type: e.target.value as "route" | "passenger" | "other",
+                    })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                   <option value="route">လမ်းကြောင်း ဝင်ငွေ</option>
@@ -152,7 +263,8 @@ export const IncomeEntry: React.FC = () => {
                 </select>
               </div>
 
-              {(newIncome.type === 'route' || newIncome.type === 'passenger') && (
+              {(newIncome.type === "route" ||
+                newIncome.type === "passenger") && (
                 <>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -162,7 +274,9 @@ export const IncomeEntry: React.FC = () => {
                       type="text"
                       required
                       value={newIncome.fromCity}
-                      onChange={(e) => setNewIncome({ ...newIncome, fromCity: e.target.value })}
+                      onChange={(e) =>
+                        setNewIncome({ ...newIncome, fromCity: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                       placeholder="ဥပမာ: ရန်ကုန်"
                     />
@@ -176,7 +290,9 @@ export const IncomeEntry: React.FC = () => {
                       type="text"
                       required
                       value={newIncome.toCity}
-                      onChange={(e) => setNewIncome({ ...newIncome, toCity: e.target.value })}
+                      onChange={(e) =>
+                        setNewIncome({ ...newIncome, toCity: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                       placeholder="ဥပမာ: မန္တလေး"
                     />
@@ -184,7 +300,7 @@ export const IncomeEntry: React.FC = () => {
                 </>
               )}
 
-              {newIncome.type === 'passenger' && (
+              {newIncome.type === "passenger" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     ခရီးသည် အရေအတွက်
@@ -193,7 +309,12 @@ export const IncomeEntry: React.FC = () => {
                     type="number"
                     min="1"
                     value={newIncome.passengerCount}
-                    onChange={(e) => setNewIncome({ ...newIncome, passengerCount: parseInt(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setNewIncome({
+                        ...newIncome,
+                        passengerCount: parseInt(e.target.value) || 0,
+                      })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                     placeholder="ခရီးသည် အရေအတွက်"
                   />
@@ -202,14 +323,19 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ငွေပမာণ (ကျပ်)
+                  ငွေပမာဏ (ကျပ်)
                 </label>
                 <input
                   type="number"
                   required
                   min="0"
                   value={newIncome.amount}
-                  onChange={(e) => setNewIncome({ ...newIncome, amount: parseInt(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    setNewIncome({
+                      ...newIncome,
+                      amount: parseInt(e.target.value) || 0,
+                    })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   placeholder="0"
                 />
@@ -223,7 +349,9 @@ export const IncomeEntry: React.FC = () => {
                   type="date"
                   required
                   value={newIncome.date}
-                  onChange={(e) => setNewIncome({ ...newIncome, date: e.target.value })}
+                  onChange={(e) =>
+                    setNewIncome({ ...newIncome, date: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 />
               </div>
@@ -234,7 +362,9 @@ export const IncomeEntry: React.FC = () => {
                 </label>
                 <textarea
                   value={newIncome.description}
-                  onChange={(e) => setNewIncome({ ...newIncome, description: e.target.value })}
+                  onChange={(e) =>
+                    setNewIncome({ ...newIncome, description: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   rows={3}
                   placeholder="အပိုမှတ်ချက်များ..."
@@ -244,9 +374,12 @@ export const IncomeEntry: React.FC = () => {
               <div className="flex space-x-3 pt-4">
                 <button
                   type="submit"
-                  className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-md transition-colors"
+                  disabled={addIncomeMutation.isPending}
+                  className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  သိမ်းဆည်းမည်
+                  {addIncomeMutation.isPending
+                    ? "သိမ်းနေသည်..."
+                    : "သိမ်းဆည်းမည်"}
                 </button>
                 <button
                   type="button"
@@ -261,17 +394,26 @@ export const IncomeEntry: React.FC = () => {
         </div>
       )}
 
-      {/* Recent Income List */}
+      {/* Income List */}
       <div className="bg-white rounded-lg shadow-md">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">နောက်ဆုံး ဝင်ငွေများ</h2>
+          <h2 className="text-lg font-semibold text-gray-900">ဝင်ငွေများ</h2>
         </div>
 
-        {recentIncome.length === 0 ? (
+        {incomeLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+            <span className="ml-2 text-gray-600">ရှာနေသည်...</span>
+          </div>
+        ) : income.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">ဝင်ငွေ မရှိသေးပါ</h3>
-            <p className="text-gray-500 mb-4">သင်၏ ပထမဆုံး ဝင်ငွေကို ထည့်သွင်းပါ</p>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              ဝင်ငွေ မရှိသေးပါ
+            </h3>
+            <p className="text-gray-500 mb-4">
+              ရွေးချယ်ထားသော ကာလအတွင်း ဝင်ငွေ မရှိပါ
+            </p>
             <button
               onClick={() => setShowIncomeForm(true)}
               className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition-colors"
@@ -281,14 +423,14 @@ export const IncomeEntry: React.FC = () => {
           </div>
         ) : (
           <div className="divide-y divide-gray-200">
-            {recentIncome.map((income) => (
-              <div key={income.id} className="px-6 py-4 hover:bg-gray-50">
+            {income.map((incomeItem: Income) => (
+              <div key={incomeItem.id} className="px-6 py-4 hover:bg-gray-50">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="bg-green-100 p-2 rounded-lg">
-                      {income.type === 'route' ? (
+                      {incomeItem.type === "route" ? (
                         <MapPin className="h-5 w-5 text-green-600" />
-                      ) : income.type === 'passenger' ? (
+                      ) : incomeItem.type === "passenger" ? (
                         <Users className="h-5 w-5 text-green-600" />
                       ) : (
                         <DollarSign className="h-5 w-5 text-green-600" />
@@ -296,27 +438,34 @@ export const IncomeEntry: React.FC = () => {
                     </div>
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="font-medium text-gray-900">{getCarName(income.carId)}</span>
+                        <span className="font-medium text-gray-900">
+                          {getCarName(incomeItem.carId)}
+                        </span>
                         <span className="text-sm text-gray-500">•</span>
-                        <span className="text-sm text-gray-500">{getIncomeTypeText(income.type)}</span>
+                        <span className="text-sm text-gray-500">
+                          {getIncomeTypeText(incomeItem.type)}
+                        </span>
                       </div>
-                      {income.fromCity && income.toCity && (
+                      {incomeItem.fromCity && incomeItem.toCity && (
                         <p className="text-sm text-gray-600">
-                          {income.fromCity} → {income.toCity}
-                          {income.passengerCount && ` (${income.passengerCount} ယောက်)`}
+                          {incomeItem.fromCity} → {incomeItem.toCity}
+                          {incomeItem.passengerCount &&
+                            ` (${incomeItem.passengerCount} ယောက်)`}
                         </p>
                       )}
-                      {income.description && (
-                        <p className="text-sm text-gray-600">{income.description}</p>
+                      {incomeItem.description && (
+                        <p className="text-sm text-gray-600">
+                          {incomeItem.description}
+                        </p>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-semibold text-green-600">
-                      {formatMMK(income.amount)}
+                      {formatMMK(incomeItem.amount)}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {format(new Date(income.date), 'MMM dd, yyyy')}
+                      {format(new Date(incomeItem.date), "MMM dd, yyyy")}
                     </p>
                   </div>
                 </div>

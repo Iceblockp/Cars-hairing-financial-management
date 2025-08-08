@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { Car, Expense } from "../types";
-import { db } from "../utils/database";
+import React, { useState } from "react";
+import { Expense } from "../types";
 import { formatMMK } from "../utils/currency";
+import { useCars, useExpenses, useAddExpense } from "../hooks/useQuery";
 import {
   Plus,
   Fuel,
@@ -9,12 +9,19 @@ import {
   Wrench,
   AlertTriangle,
   DollarSign,
+  Filter,
+  Calendar,
 } from "lucide-react";
 import { format } from "date-fns";
 
 export const ExpenseEntry: React.FC = () => {
-  const [cars, setCars] = useState<Car[]>([]);
-  const [recentExpenses, setRecentExpenses] = useState<Expense[]>([]);
+  // Filters state
+  const [filters, setFilters] = useState({
+    carId: "all",
+    period: "month",
+    date: new Date(),
+  });
+  const [showFilters, setShowFilters] = useState(false);
   const [showExpenseForm, setShowExpenseForm] = useState(false);
   const [newExpense, setNewExpense] = useState({
     carId: "",
@@ -25,29 +32,14 @@ export const ExpenseEntry: React.FC = () => {
     date: format(new Date(), "yyyy-MM-dd"),
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    try {
-      const carsData = await db.getCars();
-      setCars(carsData);
-
-      // Load recent expenses (last 10 entries)
-      const today = new Date();
-      const thirtyDaysAgo = new Date(
-        today.getTime() - 30 * 24 * 60 * 60 * 1000
-      );
-      const expensesData = await db.getExpensesByDateRange(
-        thirtyDaysAgo,
-        today
-      );
-      setRecentExpenses(expensesData.slice(-10).reverse());
-    } catch (error) {
-      console.error("Error loading data:", error);
-    }
-  };
+  // React Query hooks
+  const { data: cars = [], isLoading: carsLoading } = useCars();
+  const {
+    data: expenses = [],
+    isLoading: expensesLoading,
+    refetch,
+  } = useExpenses(filters);
+  const addExpenseMutation = useAddExpense();
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,8 +54,7 @@ export const ExpenseEntry: React.FC = () => {
         date: new Date(newExpense.date),
       };
 
-      await db.addExpense(expense);
-      setRecentExpenses([expense, ...recentExpenses.slice(0, 9)]);
+      await addExpenseMutation.mutateAsync(expense);
       setNewExpense({
         carId: "",
         type: "fuel",
@@ -278,22 +269,134 @@ export const ExpenseEntry: React.FC = () => {
         </div>
       )}
 
-      {/* Recent Expenses List */}
+      {/* Filters Section */}
+      <div className="mb-6 bg-white rounded-lg shadow-md p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">စစ်ထုတ်မှု</h3>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center space-x-2 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+          >
+            <Filter className="h-4 w-4" />
+            <span>စစ်ထုတ်ရန်</span>
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ကား ရွေးချယ်ပါ
+              </label>
+              <select
+                value={filters.carId}
+                onChange={(e) =>
+                  setFilters({ ...filters, carId: e.target.value })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              >
+                <option value="all">အားလုံး</option>
+                {cars.map((car) => (
+                  <option key={car.id} value={car.id}>
+                    {car.name} ({car.plateNumber})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ကာလ
+              </label>
+              <select
+                value={filters.period}
+                onChange={(e) =>
+                  setFilters({ ...filters, period: e.target.value })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              >
+                <option value="today">ယနေ့</option>
+                <option value="month">ဤလ</option>
+                <option value="year">ဤနှစ်</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ရက်စွဲ
+              </label>
+              <input
+                type={
+                  filters.period === "today"
+                    ? "date"
+                    : filters.period === "month"
+                    ? "month"
+                    : "number"
+                }
+                value={
+                  filters.period === "today"
+                    ? format(filters.date, "yyyy-MM-dd")
+                    : filters.period === "month"
+                    ? format(filters.date, "yyyy-MM")
+                    : filters.date.getFullYear().toString()
+                }
+                onChange={(e) => {
+                  let newDate: Date;
+                  if (filters.period === "today") {
+                    newDate = new Date(e.target.value);
+                  } else if (filters.period === "month") {
+                    const [year, month] = e.target.value.split("-");
+                    newDate = new Date(parseInt(year), parseInt(month) - 1, 1);
+                  } else {
+                    newDate = new Date(parseInt(e.target.value), 0, 1);
+                  }
+                  setFilters({ ...filters, date: newDate });
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
+          <span>
+            {filters.carId === "all"
+              ? "အားလုံး"
+              : cars.find((c) => c.id === filters.carId)?.name}{" "}
+            -
+            {filters.period === "today"
+              ? " ယနေ့"
+              : filters.period === "month"
+              ? " ဤလ"
+              : " ဤနှစ်"}
+          </span>
+          <span>
+            {expensesLoading ? "ရှာနေသည်..." : `${expenses.length} ကုန်ကျစရိတ်`}
+          </span>
+        </div>
+      </div>
+
+      {/* Expenses List */}
       <div className="bg-white rounded-lg shadow-md">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">
-            နောက်ဆုံး ကုန်ကျစရိတ်များ
+            ကုန်ကျစရိတ်များ
           </h2>
         </div>
 
-        {recentExpenses.length === 0 ? (
+        {expensesLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+            <span className="ml-2 text-gray-600">ရှာနေသည်...</span>
+          </div>
+        ) : expenses.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="h-16 w-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">
               ကုန်ကျစရိတ် မရှိသေးပါ
             </h3>
             <p className="text-gray-500 mb-4">
-              သင်၏ ပထမဆုံး ကုန်ကျစရိတ်ကို ထည့်သွင်းပါ
+              ရွေးချယ်ထားသော ကာလအတွင်း ကုန်ကျစရိတ် မရှိပါ
             </p>
             <button
               onClick={() => setShowExpenseForm(true)}
@@ -304,7 +407,7 @@ export const ExpenseEntry: React.FC = () => {
           </div>
         ) : (
           <div className="divide-y divide-gray-200">
-            {recentExpenses.map((expense) => (
+            {expenses.map((expense: Expense) => (
               <div key={expense.id} className="px-6 py-4 hover:bg-gray-50">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
