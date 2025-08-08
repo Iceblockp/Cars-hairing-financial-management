@@ -1,9 +1,46 @@
-const { app, BrowserWindow, Menu } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  dialog,
+  shell,
+  ipcMain,
+} = require("electron");
 const path = require("path");
+const fs = require("fs");
 
 let mainWindow;
+let splashWindow;
 
-function createWindow() {
+function createSplashWindow() {
+  splashWindow = new BrowserWindow({
+    width: 400,
+    height: 300,
+    frame: false,
+    alwaysOnTop: true,
+    transparent: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+
+  splashWindow.loadFile(path.join(__dirname, "splash.html"));
+
+  splashWindow.on("closed", () => {
+    splashWindow = null;
+  });
+
+  // Auto-close splash after 3 seconds and show main window
+  setTimeout(() => {
+    if (splashWindow) {
+      splashWindow.close();
+    }
+    createMainWindow();
+  }, 3000);
+}
+
+function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -13,8 +50,8 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       enableRemoteModule: false,
-      webSecurity: false, // Temporarily disable for debugging
-      allowRunningInsecureContent: true,
+      webSecurity: true,
+      preload: path.join(__dirname, "preload.js"),
     },
     icon: path.join(__dirname, "assets/icon.png"),
     title: "Myanmar Car Finance Tracker",
@@ -61,6 +98,29 @@ function createWindow() {
     {
       label: "File",
       submenu: [
+        {
+          label: "New Car",
+          accelerator: "CmdOrCtrl+N",
+          click: () => {
+            mainWindow.webContents.send("menu-new-car");
+          },
+        },
+        { type: "separator" },
+        {
+          label: "Export Data...",
+          accelerator: "CmdOrCtrl+E",
+          click: () => {
+            mainWindow.webContents.send("menu-export-data");
+          },
+        },
+        {
+          label: "Import Data...",
+          accelerator: "CmdOrCtrl+I",
+          click: () => {
+            mainWindow.webContents.send("menu-import-data");
+          },
+        },
+        { type: "separator" },
         {
           label: "Exit",
           accelerator: process.platform === "darwin" ? "Cmd+Q" : "Ctrl+Q",
@@ -116,11 +176,147 @@ function createWindow() {
     ];
   }
 
+  // Add Help menu
+  template.push({
+    label: "Help",
+    submenu: [
+      {
+        label: "About Myanmar Car Finance Tracker",
+        click: () => {
+          dialog.showMessageBox(mainWindow, {
+            type: "info",
+            title: "About Myanmar Car Finance Tracker",
+            message: "Myanmar Car Finance Tracker",
+            detail: `Version: ${app.getVersion()}\n\nA professional car rental and transportation business management system designed for Myanmar businesses.\n\nFeatures:\n• Car fleet management\n• Income and expense tracking\n• Advanced analytics and reporting\n• Myanmar language support\n• Offline data storage\n\n© 2024 Myanmar Car Finance Tracker`,
+            buttons: ["OK"],
+          });
+        },
+      },
+      { type: "separator" },
+      {
+        label: "Keyboard Shortcuts",
+        click: () => {
+          dialog.showMessageBox(mainWindow, {
+            type: "info",
+            title: "Keyboard Shortcuts",
+            message: "Keyboard Shortcuts",
+            detail: `File Operations:
+• Cmd/Ctrl + N: New Car
+• Cmd/Ctrl + E: Export Data
+• Cmd/Ctrl + I: Import Data
+• Cmd/Ctrl + Q: Quit
+
+View:
+• Cmd/Ctrl + R: Reload
+• Cmd/Ctrl + Shift + R: Force Reload
+• Cmd/Ctrl + Shift + I: Toggle Developer Tools
+• Cmd/Ctrl + 0: Reset Zoom
+• Cmd/Ctrl + Plus: Zoom In
+• Cmd/Ctrl + Minus: Zoom Out`,
+            buttons: ["OK"],
+          });
+        },
+      },
+    ],
+  });
+
   const menu = Menu.buildFromTemplate(template);
   Menu.setApplicationMenu(menu);
 }
 
-app.whenReady().then(createWindow);
+// IPC Handlers
+ipcMain.handle("get-app-version", () => {
+  return app.getVersion();
+});
+
+ipcMain.handle("minimize-window", () => {
+  if (mainWindow) mainWindow.minimize();
+});
+
+ipcMain.handle("maximize-window", () => {
+  if (mainWindow) {
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
+  }
+});
+
+ipcMain.handle("close-window", () => {
+  if (mainWindow) mainWindow.close();
+});
+
+ipcMain.handle("export-data", async (event, data) => {
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+    title: "Export Data",
+    defaultPath: `myanmar-car-finance-backup-${
+      new Date().toISOString().split("T")[0]
+    }.json`,
+    filters: [
+      { name: "JSON Files", extensions: ["json"] },
+      { name: "All Files", extensions: ["*"] },
+    ],
+  });
+
+  if (!canceled && filePath) {
+    try {
+      fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+      return { success: true, path: filePath };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+  return { success: false, canceled: true };
+});
+
+ipcMain.handle("import-data", async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+    title: "Import Data",
+    filters: [
+      { name: "JSON Files", extensions: ["json"] },
+      { name: "All Files", extensions: ["*"] },
+    ],
+    properties: ["openFile"],
+  });
+
+  if (!canceled && filePaths.length > 0) {
+    try {
+      const data = fs.readFileSync(filePaths[0], "utf8");
+      return { success: true, data: JSON.parse(data) };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+  return { success: false, canceled: true };
+});
+
+ipcMain.handle("open-external", (event, url) => {
+  shell.openExternal(url);
+});
+
+ipcMain.handle("show-about", () => {
+  dialog.showMessageBox(mainWindow, {
+    type: "info",
+    title: "About Myanmar Car Finance Tracker",
+    message: "Myanmar Car Finance Tracker",
+    detail: `Version: ${app.getVersion()}\n\nA professional car rental and transportation business management system designed for Myanmar businesses.\n\nFeatures:\n• Car fleet management\n• Income and expense tracking\n• Advanced analytics and reporting\n• Myanmar language support\n• Offline data storage\n\n© 2024 Myanmar Car Finance Tracker`,
+    buttons: ["OK"],
+  });
+});
+
+ipcMain.handle("close-splash", () => {
+  if (splashWindow) {
+    splashWindow.close();
+  }
+});
+
+ipcMain.handle("show-notification", (event, title, body) => {
+  // This would integrate with the system notification system
+  console.log("Notification:", title, body);
+});
+
+app.whenReady().then(createSplashWindow);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
