@@ -107,3 +107,46 @@ export const useAddExpense = () => {
     },
   });
 };
+export const useUpdateIncome = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (income: Income) => db.updateIncome(income),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["income"] });
+    },
+  });
+};
+
+export const useDeleteIncome = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (incomeId: string) => db.deleteIncome(incomeId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["income"] });
+    },
+  });
+};
+
+export const useUpdateExpense = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (expense: Expense) => db.updateExpense(expense),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+    },
+  });
+};
+
+export const useDeleteExpense = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (expenseId: string) => db.deleteExpense(expenseId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+    },
+  });
+};

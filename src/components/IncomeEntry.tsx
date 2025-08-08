@@ -1,9 +1,23 @@
 import React, { useState } from "react";
 import { Income, Route } from "../types";
 import { formatMMK } from "../utils/currency";
-import { useCars, useIncome, useAddIncome } from "../hooks/useQuery";
+import {
+  useCars,
+  useIncome,
+  useAddIncome,
+  useUpdateIncome,
+  useDeleteIncome,
+} from "../hooks/useQuery";
 import toast from "react-hot-toast";
-import { Plus, MapPin, Users, DollarSign, Filter } from "lucide-react";
+import {
+  Plus,
+  MapPin,
+  Users,
+  DollarSign,
+  Filter,
+  Edit2,
+  Trash2,
+} from "lucide-react";
 import { format } from "date-fns";
 import { db } from "../utils/database";
 
@@ -17,6 +31,10 @@ export const IncomeEntry: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [showIncomeForm, setShowIncomeForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [editingIncome, setEditingIncome] = useState<Income | null>(null);
+  const [incomeToDelete, setIncomeToDelete] = useState<Income | null>(null);
   const [newIncome, setNewIncome] = useState({
     carId: "",
     type: "route" as "route" | "passenger" | "other",
@@ -32,6 +50,8 @@ export const IncomeEntry: React.FC = () => {
   const { data: cars = [] } = useCars();
   const { data: income = [], isLoading: incomeLoading } = useIncome(filters);
   const addIncomeMutation = useAddIncome();
+  const updateIncomeMutation = useUpdateIncome();
+  const deleteIncomeMutation = useDeleteIncome();
 
   const handleCarChange = async (carId: string) => {
     setNewIncome({ ...newIncome, carId });
@@ -67,16 +87,7 @@ export const IncomeEntry: React.FC = () => {
       };
 
       await addIncomeMutation.mutateAsync(incomeData);
-      setNewIncome({
-        carId: "",
-        type: "route",
-        amount: 0,
-        description: "",
-        fromCity: "",
-        toCity: "",
-        passengerCount: 0,
-        date: format(new Date(), "yyyy-MM-dd"),
-      });
+      resetForm();
       setShowIncomeForm(false);
       toast.success("ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
         id: loadingToast,
@@ -87,6 +98,95 @@ export const IncomeEntry: React.FC = () => {
         id: loadingToast,
       });
     }
+  };
+
+  const handleEditIncome = (incomeItem: Income) => {
+    setEditingIncome(incomeItem);
+    setNewIncome({
+      carId: incomeItem.carId,
+      type: incomeItem.type,
+      amount: incomeItem.amount,
+      description: incomeItem.description,
+      fromCity: incomeItem.fromCity || "",
+      toCity: incomeItem.toCity || "",
+      passengerCount: incomeItem.passengerCount || 0,
+      date: format(new Date(incomeItem.date), "yyyy-MM-dd"),
+    });
+    setShowEditForm(true);
+  };
+
+  const handleUpdateIncome = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingIncome) return;
+
+    const loadingToast = toast.loading("ဝင်ငွေ ပြင်ဆင်နေသည်...");
+
+    try {
+      const updatedIncome: Income = {
+        ...editingIncome,
+        carId: newIncome.carId,
+        type: newIncome.type,
+        amount: newIncome.amount,
+        description:
+          newIncome.description ||
+          `${getIncomeTypeText(newIncome.type)} - ${format(
+            new Date(newIncome.date),
+            "MMM dd, yyyy"
+          )}`,
+        fromCity: newIncome.fromCity || undefined,
+        toCity: newIncome.toCity || undefined,
+        passengerCount: newIncome.passengerCount || undefined,
+        date: new Date(newIncome.date),
+      };
+
+      await updateIncomeMutation.mutateAsync(updatedIncome);
+      resetForm();
+      setShowEditForm(false);
+      setEditingIncome(null);
+      toast.success("ဝင်ငွေ အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ", {
+        id: loadingToast,
+      });
+    } catch (error) {
+      console.error("Error updating income:", error);
+      toast.error("ဝင်ငွေပြင်ဆင်ရာတွင် အမှားအယွင်းရှိပါသည်", {
+        id: loadingToast,
+      });
+    }
+  };
+
+  const handleDeleteClick = (incomeItem: Income) => {
+    setIncomeToDelete(incomeItem);
+    setShowDeleteConfirm(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!incomeToDelete) return;
+
+    const loadingToast = toast.loading("ဝင်ငွေ ဖျက်နေသည်...");
+
+    try {
+      await deleteIncomeMutation.mutateAsync(incomeToDelete.id);
+      setShowDeleteConfirm(false);
+      setIncomeToDelete(null);
+      toast.success("ဝင်ငွေ အောင်မြင်စွာ ဖျက်ပြီးပါပြီ", { id: loadingToast });
+    } catch (error) {
+      console.error("Error deleting income:", error);
+      toast.error("ဝင်ငွေဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်", { id: loadingToast });
+    }
+  };
+
+  const resetForm = () => {
+    setNewIncome({
+      carId: "",
+      type: "route",
+      amount: 0,
+      description: "",
+      fromCity: "",
+      toCity: "",
+      passengerCount: 0,
+      date: format(new Date(), "yyyy-MM-dd"),
+    });
+    setEditingIncome(null);
   };
 
   const getCarName = (carId: string) => {
@@ -407,6 +507,243 @@ export const IncomeEntry: React.FC = () => {
         </div>
       )}
 
+      {/* Edit Income Form Modal */}
+      {showEditForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
+            <h2 className="text-xl font-semibold mb-4">ဝင်ငွေ ပြင်ဆင်ရန်</h2>
+            <form onSubmit={handleUpdateIncome} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ကား ရွေးချယ်ပါ
+                </label>
+                <select
+                  required
+                  value={newIncome.carId}
+                  onChange={(e) => handleCarChange(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="">ကား ရွေးချယ်ပါ</option>
+                  {cars.map((car) => (
+                    <option key={car.id} value={car.id}>
+                      {car.name} ({car.plateNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ဝင်ငွေ အမျိုးအစား
+                </label>
+                <select
+                  value={newIncome.type}
+                  onChange={(e) =>
+                    setNewIncome({
+                      ...newIncome,
+                      type: e.target.value as "route" | "passenger" | "other",
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="route">လမ်းကြောင်း ဝင်ငွေ</option>
+                  <option value="passenger">ခရီးသည် ဝင်ငွေ</option>
+                  <option value="other">အခြား ဝင်ငွေ</option>
+                </select>
+              </div>
+
+              {(newIncome.type === "route" ||
+                newIncome.type === "passenger") && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      မှ (မြို့)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newIncome.fromCity}
+                      onChange={(e) =>
+                        setNewIncome({ ...newIncome, fromCity: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="ဥပမာ: ရန်ကုန်"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      သို့ (မြို့)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newIncome.toCity}
+                      onChange={(e) =>
+                        setNewIncome({ ...newIncome, toCity: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="ဥပမာ: မန္တလေး"
+                    />
+                  </div>
+                </>
+              )}
+
+              {newIncome.type === "passenger" && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    ခရီးသည် အရေအတွက်
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={newIncome.passengerCount}
+                    onChange={(e) =>
+                      setNewIncome({
+                        ...newIncome,
+                        passengerCount: parseInt(e.target.value) || 0,
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                    placeholder="ခရီးသည် အရေအတွက်"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ငွေပမာဏ (ကျပ်)
+                </label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  value={newIncome.amount}
+                  onChange={(e) =>
+                    setNewIncome({
+                      ...newIncome,
+                      amount: parseInt(e.target.value) || 0,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                  placeholder="0"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ရက်စွဲ
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={newIncome.date}
+                  onChange={(e) =>
+                    setNewIncome({ ...newIncome, date: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  မှတ်ချက်
+                </label>
+                <textarea
+                  value={newIncome.description}
+                  onChange={(e) =>
+                    setNewIncome({ ...newIncome, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                  rows={3}
+                  placeholder="အပိုမှတ်ချက်များ..."
+                />
+              </div>
+
+              <div className="flex space-x-3 pt-4">
+                <button
+                  type="submit"
+                  disabled={updateIncomeMutation.isPending}
+                  className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white py-2 px-4 rounded-md transition-colors"
+                >
+                  {updateIncomeMutation.isPending
+                    ? "ပြင်ဆင်နေသည်..."
+                    : "ပြင်ဆင်မည်"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditForm(false);
+                    resetForm();
+                  }}
+                  className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
+                >
+                  ပိတ်ရန်
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && incomeToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-96 max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">
+              ဝင်ငွေ ဖျက်ရန် အတည်ပြုပါ
+            </h2>
+            <div className="mb-6">
+              <p className="text-gray-700 mb-2">
+                သင်သည် အောက်ပါဝင်ငွေကို ဖျက်လိုသည်မှာ သေချာပါသလား?
+              </p>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="font-semibold text-gray-900">
+                  {getCarName(incomeToDelete.carId)}
+                </p>
+                <p className="text-sm text-gray-600">
+                  အမျိုးအစား: {getIncomeTypeText(incomeToDelete.type)}
+                </p>
+                <p className="text-sm text-gray-600">
+                  ပမာဏ: {formatMMK(incomeToDelete.amount)}
+                </p>
+                <p className="text-sm text-gray-600">
+                  ရက်စွဲ:{" "}
+                  {format(new Date(incomeToDelete.date), "MMM dd, yyyy")}
+                </p>
+                {incomeToDelete.fromCity && incomeToDelete.toCity && (
+                  <p className="text-sm text-gray-600">
+                    လမ်းကြောင်း: {incomeToDelete.fromCity} →{" "}
+                    {incomeToDelete.toCity}
+                  </p>
+                )}
+              </div>
+              <p className="text-red-600 text-sm mt-3 font-medium">
+                ⚠️ ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ပြင်ဆင်၍ မရပါ။
+              </p>
+            </div>
+            <div className="flex space-x-3">
+              <button
+                onClick={handleConfirmDelete}
+                disabled={deleteIncomeMutation.isPending}
+                className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors font-medium"
+              >
+                {deleteIncomeMutation.isPending ? "ဖျက်နေသည်..." : "ဖျက်မည်"}
+              </button>
+              <button
+                onClick={() => {
+                  setShowDeleteConfirm(false);
+                  setIncomeToDelete(null);
+                }}
+                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
+              >
+                မဖျက်တော့ပါ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Income List */}
       <div className="bg-white rounded-lg shadow-md">
         <div className="px-6 py-4 border-b border-gray-200">
@@ -473,13 +810,31 @@ export const IncomeEntry: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-semibold text-green-600">
-                      {formatMMK(incomeItem.amount)}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {format(new Date(incomeItem.date), "MMM dd, yyyy")}
-                    </p>
+                  <div className="flex items-center space-x-4">
+                    <div className="text-right">
+                      <p className="text-lg font-semibold text-green-600">
+                        {formatMMK(incomeItem.amount)}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {format(new Date(incomeItem.date), "MMM dd, yyyy")}
+                      </p>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleEditIncome(incomeItem)}
+                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                        title="ပြင်ဆင်ရန်"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClick(incomeItem)}
+                        className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                        title="ဖျက်ရန်"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
