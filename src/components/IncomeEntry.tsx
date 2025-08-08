@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Income, Route } from "../types";
 import { formatMMK } from "../utils/currency";
 import { useCars, useIncome, useAddIncome } from "../hooks/useQuery";
+import toast from "react-hot-toast";
 import { Plus, MapPin, Users, DollarSign, Filter } from "lucide-react";
 import { format } from "date-fns";
 import { db } from "../utils/database";
@@ -44,13 +45,21 @@ export const IncomeEntry: React.FC = () => {
 
   const handleAddIncome = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const loadingToast = toast.loading("ဝင်ငွေ သိမ်းနေသည်...");
+
     try {
       const incomeData: Income = {
         id: Date.now().toString(),
         carId: newIncome.carId,
         type: newIncome.type,
         amount: newIncome.amount,
-        description: newIncome.description,
+        description:
+          newIncome.description ||
+          `${getIncomeTypeText(newIncome.type)} - ${format(
+            new Date(newIncome.date),
+            "MMM dd, yyyy"
+          )}`,
         fromCity: newIncome.fromCity || undefined,
         toCity: newIncome.toCity || undefined,
         passengerCount: newIncome.passengerCount || undefined,
@@ -69,10 +78,14 @@ export const IncomeEntry: React.FC = () => {
         date: format(new Date(), "yyyy-MM-dd"),
       });
       setShowIncomeForm(false);
-      alert("ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ");
+      toast.success("ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+        id: loadingToast,
+      });
     } catch (error) {
       console.error("Error adding income:", error);
-      alert("ဝင်ငွေထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်");
+      toast.error("ဝင်ငွေထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်", {
+        id: loadingToast,
+      });
     }
   };
 

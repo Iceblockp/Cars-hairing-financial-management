@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Car } from '../types';
-import { db } from '../utils/database';
-import { Car as CarIcon, Plus, Edit2, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Car } from "../types";
+import { db } from "../utils/database";
+import toast from "react-hot-toast";
+import { Car as CarIcon, Plus, Edit2, Trash2 } from "lucide-react";
 
 export const CarManagement: React.FC = () => {
   const [cars, setCars] = useState<Car[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newCar, setNewCar] = useState({
-    name: '',
-    plateNumber: '',
-    model: '',
+    name: "",
+    plateNumber: "",
+    model: "",
     year: new Date().getFullYear(),
-    driverName: '',
-    driverPhone: ''
+    driverName: "",
+    driverPhone: "",
   });
 
   useEffect(() => {
@@ -24,40 +25,51 @@ export const CarManagement: React.FC = () => {
       const carsData = await db.getCars();
       setCars(carsData);
     } catch (error) {
-      console.error('Error loading cars:', error);
+      console.error("Error loading cars:", error);
     }
   };
 
   const handleAddCar = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const loadingToast = toast.loading("ကား သိမ်းနေသည်...");
+
     try {
       const car: Car = {
         id: Date.now().toString(),
         ...newCar,
-        createdAt: new Date()
+        createdAt: new Date(),
       };
-      
+
       await db.addCar(car);
       setCars([...cars, car]);
-      setNewCar({ 
-        name: '', 
-        plateNumber: '', 
-        model: '', 
+      setNewCar({
+        name: "",
+        plateNumber: "",
+        model: "",
         year: new Date().getFullYear(),
-        driverName: '',
-        driverPhone: ''
+        driverName: "",
+        driverPhone: "",
       });
       setShowAddForm(false);
+      toast.success("ကား အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+        id: loadingToast,
+      });
     } catch (error) {
-      console.error('Error adding car:', error);
-      alert('ကားထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်။ နံပါတ်ပြားသည် ထပ်ခါတူနေနိုင်ပါသည်။');
+      console.error("Error adding car:", error);
+      toast.error(
+        "ကားထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်။ နံပါတ်ပြားသည် ထပ်ခါတူနေနိုင်ပါသည်။",
+        { id: loadingToast }
+      );
     }
   };
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">ကားများ စီမံခန့်ခွဲမှု</h1>
+        <h1 className="text-3xl font-bold text-gray-900">
+          ကားများ စီမံခန့်ခွဲမှု
+        </h1>
         <button
           onClick={() => setShowAddForm(true)}
           className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
@@ -80,12 +92,14 @@ export const CarManagement: React.FC = () => {
                   type="text"
                   required
                   value={newCar.name}
-                  onChange={(e) => setNewCar({ ...newCar, name: e.target.value })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, name: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="ဥပမာ: ကား-၁"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   နံပါတ်ပြား
@@ -94,12 +108,14 @@ export const CarManagement: React.FC = () => {
                   type="text"
                   required
                   value={newCar.plateNumber}
-                  onChange={(e) => setNewCar({ ...newCar, plateNumber: e.target.value })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, plateNumber: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="ဥပမာ: 1A-1234"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   ကားအမျိုးအစား
@@ -108,12 +124,14 @@ export const CarManagement: React.FC = () => {
                   type="text"
                   required
                   value={newCar.model}
-                  onChange={(e) => setNewCar({ ...newCar, model: e.target.value })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, model: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="ဥပမာ: Toyota Hiace"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   ထုတ်လုပ်သည့်နှစ်
@@ -124,11 +142,13 @@ export const CarManagement: React.FC = () => {
                   min="1990"
                   max="2025"
                   value={newCar.year}
-                  onChange={(e) => setNewCar({ ...newCar, year: parseInt(e.target.value) })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, year: parseInt(e.target.value) })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   ယာဉ်မောင်းအမည်
@@ -137,12 +157,14 @@ export const CarManagement: React.FC = () => {
                   type="text"
                   required
                   value={newCar.driverName}
-                  onChange={(e) => setNewCar({ ...newCar, driverName: e.target.value })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, driverName: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="ဥပမာ: မောင်မောင်"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   ယာဉ်မောင်း ဖုန်းနံပါတ် (ရွေးချယ်နိုင်သည်)
@@ -150,12 +172,14 @@ export const CarManagement: React.FC = () => {
                 <input
                   type="tel"
                   value={newCar.driverPhone}
-                  onChange={(e) => setNewCar({ ...newCar, driverPhone: e.target.value })}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, driverPhone: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="ဥပမာ: 09123456789"
                 />
               </div>
-              
+
               <div className="flex space-x-3 pt-4">
                 <button
                   type="submit"
@@ -178,14 +202,19 @@ export const CarManagement: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {cars.map((car) => (
-          <div key={car.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+          <div
+            key={car.id}
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+          >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center space-x-3">
                 <div className="bg-blue-100 p-3 rounded-lg">
                   <CarIcon className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{car.name}</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {car.name}
+                  </h3>
                   <p className="text-sm text-gray-500">{car.plateNumber}</p>
                 </div>
               </div>
@@ -198,7 +227,7 @@ export const CarManagement: React.FC = () => {
                 </button>
               </div>
             </div>
-            
+
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">အမျိုးအစား:</span>
@@ -220,7 +249,9 @@ export const CarManagement: React.FC = () => {
               )}
               <div className="flex justify-between">
                 <span className="text-gray-600">ထည့်သွင်းသည့်ရက်:</span>
-                <span className="font-medium">{new Date(car.createdAt).toLocaleDateString('my-MM')}</span>
+                <span className="font-medium">
+                  {new Date(car.createdAt).toLocaleDateString("my-MM")}
+                </span>
               </div>
             </div>
           </div>
@@ -230,8 +261,12 @@ export const CarManagement: React.FC = () => {
       {cars.length === 0 && (
         <div className="text-center py-12">
           <CarIcon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">ကားများ မရှိသေးပါ</h3>
-          <p className="text-gray-500 mb-4">သင်၏ ကားလုပ်ငန်း စတင်ရန် ပထမဆုံး ကားထည့်သွင်းပါ</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            ကားများ မရှိသေးပါ
+          </h3>
+          <p className="text-gray-500 mb-4">
+            သင်၏ ကားလုပ်ငန်း စတင်ရန် ပထမဆုံး ကားထည့်သွင်းပါ
+          </p>
           <button
             onClick={() => setShowAddForm(true)}
             className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-colors"

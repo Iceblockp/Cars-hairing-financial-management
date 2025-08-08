@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Expense } from "../types";
 import { formatMMK } from "../utils/currency";
 import { useCars, useExpenses, useAddExpense } from "../hooks/useQuery";
+import toast from "react-hot-toast";
 import {
   Plus,
   Fuel,
@@ -43,13 +44,21 @@ export const ExpenseEntry: React.FC = () => {
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const loadingToast = toast.loading("ကုန်ကျစရိတ် သိမ်းနေသည်...");
+
     try {
       const expense: Expense = {
         id: Date.now().toString(),
         carId: newExpense.carId,
         type: newExpense.type,
         amount: newExpense.amount,
-        description: newExpense.description,
+        description:
+          newExpense.description ||
+          `${getExpenseTypeText(newExpense.type)} - ${format(
+            new Date(newExpense.date),
+            "MMM dd, yyyy"
+          )}`,
         mileage: newExpense.mileage || undefined,
         date: new Date(newExpense.date),
       };
@@ -64,10 +73,14 @@ export const ExpenseEntry: React.FC = () => {
         date: format(new Date(), "yyyy-MM-dd"),
       });
       setShowExpenseForm(false);
-      alert("ကုန်ကျစရိတ် အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ");
+      toast.success("ကုန်ကျစရိတ် အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+        id: loadingToast,
+      });
     } catch (error) {
       console.error("Error adding expense:", error);
-      alert("ကုန်ကျစရိတ်ထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်");
+      toast.error("ကုန်ကျစရိတ်ထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်", {
+        id: loadingToast,
+      });
     }
   };
 
@@ -232,10 +245,9 @@ export const ExpenseEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  မှတ်ချက်
+                  မှတ်ချက် (ရွေးချယ်နိုင်သည်)
                 </label>
                 <textarea
-                  required
                   value={newExpense.description}
                   onChange={(e) =>
                     setNewExpense({
@@ -252,9 +264,12 @@ export const ExpenseEntry: React.FC = () => {
               <div className="flex space-x-3 pt-4">
                 <button
                   type="submit"
-                  className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-md transition-colors"
+                  disabled={addExpenseMutation.isPending}
+                  className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  သိမ်းဆည်းမည်
+                  {addExpenseMutation.isPending
+                    ? "သိမ်းနေသည်..."
+                    : "သိမ်းဆည်းမည်"}
                 </button>
                 <button
                   type="button"
