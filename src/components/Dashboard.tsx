@@ -1,16 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Car, Income, Expense, DailyAnalytics, CarAnalytics } from '../types';
-import { db } from '../utils/database';
-import { formatMMK } from '../utils/currency';
-import { 
-  Car as CarIcon, 
-  TrendingUp, 
-  TrendingDown, 
+import React, { useState, useEffect } from "react";
+import { Car, DailyAnalytics, CarAnalytics } from "../types";
+import { db } from "../utils/database";
+import { formatMMK } from "../utils/currency";
+import {
+  Car as CarIcon,
+  TrendingUp,
+  TrendingDown,
   DollarSign,
-  Calendar,
-  BarChart3
-} from 'lucide-react';
-import { format, startOfDay, endOfDay, subDays, startOfMonth, endOfMonth } from 'date-fns';
+  BarChart3,
+} from "lucide-react";
+import {
+  format,
+  startOfDay,
+  endOfDay,
+  startOfMonth,
+  endOfMonth,
+} from "date-fns";
 
 interface DashboardProps {
   onNavigate: (section: string) => void;
@@ -18,8 +23,12 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [cars, setCars] = useState<Car[]>([]);
-  const [todayAnalytics, setTodayAnalytics] = useState<DailyAnalytics | null>(null);
-  const [monthAnalytics, setMonthAnalytics] = useState<DailyAnalytics | null>(null);
+  const [todayAnalytics, setTodayAnalytics] = useState<DailyAnalytics | null>(
+    null
+  );
+  const [monthAnalytics, setMonthAnalytics] = useState<DailyAnalytics | null>(
+    null
+  );
   const [carAnalytics, setCarAnalytics] = useState<CarAnalytics[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,59 +45,101 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       const today = new Date();
       const todayStart = startOfDay(today);
       const todayEnd = endOfDay(today);
-      
+
       const todayIncome = await db.getIncomeByDateRange(todayStart, todayEnd);
-      const todayExpenses = await db.getExpensesByDateRange(todayStart, todayEnd);
-      
-      const todayTotalIncome = todayIncome.reduce((sum, income) => sum + income.amount, 0);
-      const todayTotalExpense = todayExpenses.reduce((sum, expense) => sum + expense.amount, 0);
-      
+      const todayExpenses = await db.getExpensesByDateRange(
+        todayStart,
+        todayEnd
+      );
+
+      const todayTotalIncome = todayIncome.reduce(
+        (sum, income) => sum + income.amount,
+        0
+      );
+      const todayTotalExpense = todayExpenses.reduce(
+        (sum, expense) => sum + expense.amount,
+        0
+      );
+
       setTodayAnalytics({
-        date: format(today, 'yyyy-MM-dd'),
+        date: format(today, "yyyy-MM-dd"),
         totalIncome: todayTotalIncome,
         totalExpense: todayTotalExpense,
         profit: todayTotalIncome - todayTotalExpense,
-        carsActive: new Set(todayIncome.map(i => i.carId)).size
+        carsActive: new Set(todayIncome.map((i) => i.carId)).size,
       });
 
       // This month's analytics
       const monthStart = startOfMonth(today);
       const monthEnd = endOfMonth(today);
-      
+
       const monthIncome = await db.getIncomeByDateRange(monthStart, monthEnd);
-      const monthExpenses = await db.getExpensesByDateRange(monthStart, monthEnd);
-      
-      const monthTotalIncome = monthIncome.reduce((sum, income) => sum + income.amount, 0);
-      const monthTotalExpense = monthExpenses.reduce((sum, expense) => sum + expense.amount, 0);
-      
+      const monthExpenses = await db.getExpensesByDateRange(
+        monthStart,
+        monthEnd
+      );
+
+      const monthTotalIncome = monthIncome.reduce(
+        (sum, income) => sum + income.amount,
+        0
+      );
+      const monthTotalExpense = monthExpenses.reduce(
+        (sum, expense) => sum + expense.amount,
+        0
+      );
+
       setMonthAnalytics({
-        date: format(today, 'yyyy-MM'),
+        date: format(today, "yyyy-MM"),
         totalIncome: monthTotalIncome,
         totalExpense: monthTotalExpense,
         profit: monthTotalIncome - monthTotalExpense,
-        carsActive: new Set(monthIncome.map(i => i.carId)).size
+        carsActive: new Set(monthIncome.map((i) => i.carId)).size,
       });
 
       // Car analytics
       const carAnalyticsData: CarAnalytics[] = [];
       for (const car of carsData) {
-        const carIncome = monthIncome.filter(income => income.carId === car.id);
-        const carExpenses = monthExpenses.filter(expense => expense.carId === car.id);
-        
-        const totalIncome = carIncome.reduce((sum, income) => sum + income.amount, 0);
-        const totalExpense = carExpenses.reduce((sum, expense) => sum + expense.amount, 0);
-        
-        const routeIncome = carIncome.filter(i => i.type === 'route').reduce((sum, i) => sum + i.amount, 0);
-        const passengerIncome = carIncome.filter(i => i.type === 'passenger').reduce((sum, i) => sum + i.amount, 0);
-        const otherIncome = carIncome.filter(i => i.type === 'other').reduce((sum, i) => sum + i.amount, 0);
-        
-        const fuelExpense = carExpenses.filter(e => e.type === 'fuel').reduce((sum, e) => sum + e.amount, 0);
-        const driverExpense = carExpenses.filter(e => e.type === 'driver').reduce((sum, e) => sum + e.amount, 0);
-        const repairExpense = carExpenses.filter(e => e.type === 'repair').reduce((sum, e) => sum + e.amount, 0);
-        const maintenanceExpense = carExpenses.filter(e => e.type === 'maintenance').reduce((sum, e) => sum + e.amount, 0);
-        
-        const tripCount = carIncome.filter(i => i.type === 'route').length;
-        
+        const carIncome = monthIncome.filter(
+          (income) => income.carId === car.id
+        );
+        const carExpenses = monthExpenses.filter(
+          (expense) => expense.carId === car.id
+        );
+
+        const totalIncome = carIncome.reduce(
+          (sum, income) => sum + income.amount,
+          0
+        );
+        const totalExpense = carExpenses.reduce(
+          (sum, expense) => sum + expense.amount,
+          0
+        );
+
+        const routeIncome = carIncome
+          .filter((i) => i.type === "route")
+          .reduce((sum, i) => sum + i.amount, 0);
+        const passengerIncome = carIncome
+          .filter((i) => i.type === "passenger")
+          .reduce((sum, i) => sum + i.amount, 0);
+        const otherIncome = carIncome
+          .filter((i) => i.type === "other")
+          .reduce((sum, i) => sum + i.amount, 0);
+
+        const fuelExpense = carExpenses
+          .filter((e) => e.type === "fuel")
+          .reduce((sum, e) => sum + e.amount, 0);
+        const driverExpense = carExpenses
+          .filter((e) => e.type === "driver")
+          .reduce((sum, e) => sum + e.amount, 0);
+        const repairExpense = carExpenses
+          .filter((e) => e.type === "repair")
+          .reduce((sum, e) => sum + e.amount, 0);
+        const maintenanceExpense = carExpenses
+          .filter((e) => e.type === "maintenance")
+          .reduce((sum, e) => sum + e.amount, 0);
+
+        const tripCount = carIncome.filter((i) => i.type === "route").length;
+
         carAnalyticsData.push({
           carId: car.id,
           carName: car.name,
@@ -99,7 +150,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           tripCount,
           avgIncomePerTrip: tripCount > 0 ? totalIncome / tripCount : 0,
           avgExpensePerTrip: tripCount > 0 ? totalExpense / tripCount : 0,
-          avgProfitPerTrip: tripCount > 0 ? (totalIncome - totalExpense) / tripCount : 0,
+          avgProfitPerTrip:
+            tripCount > 0 ? (totalIncome - totalExpense) / tripCount : 0,
           fuelExpense,
           driverExpense,
           repairExpense,
@@ -107,14 +159,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           routeIncome,
           passengerIncome,
           otherIncome,
-          totalDistance: carIncome.reduce((sum, i) => sum + (i.fromCity && i.toCity ? 1 : 0), 0)
+          totalDistance: carIncome.reduce(
+            (sum, i) => sum + (i.fromCity && i.toCity ? 1 : 0),
+            0
+          ),
         });
       }
-      
+
       setCarAnalytics(carAnalyticsData);
       setLoading(false);
     } catch (error) {
-      console.error('Error loading dashboard data:', error);
+      console.error("Error loading dashboard data:", error);
       setLoading(false);
     }
   };
@@ -131,9 +186,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">ကားငှားရမ်းခြင်း စီမံခန့်ခွဲမှု စနစ်</h1>
+        <h1 className="text-3xl font-bold text-gray-900">
+          ကားငှားရမ်းခြင်း စီမံခန့်ခွဲမှု စနစ်
+        </h1>
         <div className="text-sm text-gray-500">
-          {format(new Date(), 'yyyy ခုနှစ် MMMM လ dd ရက်')}
+          {format(new Date(), "yyyy ခုနှစ် MMMM လ dd ရက်")}
         </div>
       </div>
 
@@ -159,7 +216,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <TrendingDown className="h-8 w-8 text-red-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">ယနေ့ ကုန်ကျစရိတ်</p>
+              <p className="text-sm font-medium text-gray-500">
+                ယနေ့ ကုန်ကျစရိတ်
+              </p>
               <p className="text-2xl font-semibold text-gray-900">
                 {formatMMK(todayAnalytics?.totalExpense || 0)}
               </p>
@@ -174,7 +233,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-500">ယနေ့ အမြတ်</p>
-              <p className={`text-2xl font-semibold ${(todayAnalytics?.profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              <p
+                className={`text-2xl font-semibold ${
+                  (todayAnalytics?.profit || 0) >= 0
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
+              >
                 {formatMMK(todayAnalytics?.profit || 0)}
               </p>
             </div>
@@ -187,7 +252,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <CarIcon className="h-8 w-8 text-purple-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">လှုပ်ရှားသော ကားများ</p>
+              <p className="text-sm font-medium text-gray-500">
+                လှုပ်ရှားသော ကားများ
+              </p>
               <p className="text-2xl font-semibold text-gray-900">
                 {todayAnalytics?.carsActive || 0} / {cars.length}
               </p>
@@ -198,7 +265,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
       {/* Monthly Summary */}
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">ဤလ အကျဉ်းချုပ်</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          ဤလ အကျဉ်းချုပ်
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="text-center">
             <p className="text-sm text-gray-500">စုစုပေါင်း ဝင်ငွေ</p>
@@ -214,7 +283,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
           <div className="text-center">
             <p className="text-sm text-gray-500">စုစုပေါင်း အမြတ်</p>
-            <p className={`text-2xl font-bold ${(monthAnalytics?.profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            <p
+              className={`text-2xl font-bold ${
+                (monthAnalytics?.profit || 0) >= 0
+                  ? "text-green-600"
+                  : "text-red-600"
+              }`}
+            >
               {formatMMK(monthAnalytics?.profit || 0)}
             </p>
           </div>
@@ -224,21 +299,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       {/* Car Performance */}
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-gray-900">ကား အလိုက် စွမ်းဆောင်မှု</h2>
+          <h2 className="text-xl font-semibold text-gray-900">
+            ကား အလိုက် စွမ်းဆောင်မှု
+          </h2>
           <button
-            onClick={() => onNavigate('cars')}
+            onClick={() => onNavigate("cars")}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
             အားလုံး ကြည့်ရှု
           </button>
         </div>
-        
+
         {carAnalytics.length === 0 ? (
           <div className="text-center py-8">
             <CarIcon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500">ကားများ ထည့်သွင်းပါ</p>
             <button
-              onClick={() => onNavigate('cars')}
+              onClick={() => onNavigate("cars")}
               className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
             >
               ကား ထည့်သွင်း
@@ -284,9 +361,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-red-600">
                       {formatMMK(analytics.totalExpense)}
                     </td>
-                    <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
-                      analytics.profit >= 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
+                    <td
+                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
+                        analytics.profit >= 0
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
                       {formatMMK(analytics.profit)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -303,7 +384,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <button
-          onClick={() => onNavigate('income')}
+          onClick={() => onNavigate("income")}
           className="bg-green-500 hover:bg-green-600 text-white p-6 rounded-lg shadow-md transition-colors"
         >
           <TrendingUp className="h-8 w-8 mx-auto mb-2" />
@@ -312,21 +393,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </button>
 
         <button
-          onClick={() => onNavigate('expenses')}
+          onClick={() => onNavigate("expenses")}
           className="bg-red-500 hover:bg-red-600 text-white p-6 rounded-lg shadow-md transition-colors"
         >
           <TrendingDown className="h-8 w-8 mx-auto mb-2" />
           <h3 className="text-lg font-semibold">ကုန်ကျစရိတ် ထည့်သွင်း</h3>
-          <p className="text-sm opacity-90">လောင်စာ၊ ယာဉ်မောင်း၊ ပြုပြင် ကုန်ကျစရိတ်များ</p>
+          <p className="text-sm opacity-90">
+            လောင်စာ၊ ယာဉ်မောင်း၊ ပြုပြင် ကုန်ကျစရိတ်များ
+          </p>
         </button>
 
         <button
-          onClick={() => onNavigate('analytics')}
+          onClick={() => onNavigate("analytics")}
           className="bg-blue-500 hover:bg-blue-600 text-white p-6 rounded-lg shadow-md transition-colors"
         >
           <BarChart3 className="h-8 w-8 mx-auto mb-2" />
           <h3 className="text-lg font-semibold">ပြည့်စုံသော ခွဲခြမ်း</h3>
-          <p className="text-sm opacity-90">နေ့စဉ်၊ လစဉ်၊ နှစ်စဉ် ခွဲခြမ်းချက်များ</p>
+          <p className="text-sm opacity-90">
+            နေ့စဉ်၊ လစဉ်၊ နှစ်စဉ် ခွဲခြမ်းချက်များ
+          </p>
         </button>
       </div>
     </div>

@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   DollarSign,
   Filter,
-  Calendar,
   Edit2,
   Trash2,
 } from "lucide-react";
@@ -265,7 +264,7 @@ export const ExpenseEntry: React.FC = () => {
                   onChange={(e) =>
                     setNewExpense({
                       ...newExpense,
-                      type: e.target.value as any,
+                      type: e.target.value as "fuel" | "driver" | "repair" | "maintenance" | "other",
                     })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -413,7 +412,7 @@ export const ExpenseEntry: React.FC = () => {
                   onChange={(e) =>
                     setNewExpense({
                       ...newExpense,
-                      type: e.target.value as any,
+                      type: e.target.value as "fuel" | "driver" | "repair" | "maintenance" | "other",
                     })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { db } from "../utils/database";
-import { Car, Income, Expense } from "../types";
+import { Income, Expense } from "../types";
 import {
   startOfDay,
   endOfDay,

@@ -29,7 +29,7 @@ export const IncomeEntry: React.FC = () => {
     date: new Date(),
   });
   const [showFilters, setShowFilters] = useState(false);
-  const [routes, setRoutes] = useState<Route[]>([]);
+  const [, setRoutes] = useState<Route[]>([]);
   const [showIncomeForm, setShowIncomeForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
