@@ -222,111 +222,279 @@ export const IncomeEntry: React.FC = () => {
         </button>
       </div>
 
-      {/* Filters Section */}
-      <div className="mb-6 bg-white rounded-lg shadow-md p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">စစ်ထုတ်မှု</h3>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center space-x-2 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-          >
-            <Filter className="h-4 w-4" />
-            <span>စစ်ထုတ်ရန်</span>
-          </button>
+      {/* Enhanced Filters Section */}
+      <div className="mb-6 bg-white rounded-lg shadow-md overflow-hidden">
+        {/* Filter Header */}
+        <div className="bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 border-b border-green-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="bg-green-500 p-2 rounded-lg">
+                <Filter className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">
+                  ဝင်ငွေ စစ်ထုတ်မှု
+                </h3>
+                <p className="text-sm text-gray-600">
+                  {filters.carId === "all"
+                    ? "အားလုံး"
+                    : cars.find((c) => c.id === filters.carId)?.name}{" "}
+                  •
+                  {filters.period === "today"
+                    ? " ယနေ့"
+                    : filters.period === "month"
+                    ? " ဤလ"
+                    : " ဤနှစ်"}{" "}
+                  •{incomeLoading ? " ရှာနေသည်..." : ` ${income.length} ဝင်ငွေ`}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200 ${
+                showFilters
+                  ? "bg-green-500 text-white shadow-lg"
+                  : "bg-white text-green-600 hover:bg-green-50 border border-green-200"
+              }`}
+            >
+              <Filter className="h-4 w-4" />
+              <span>{showFilters ? "ပိတ်ရန်" : "စစ်ထုတ်ရန်"}</span>
+            </button>
+          </div>
         </div>
 
+        {/* Filter Controls */}
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-6 space-y-6">
+            {/* Quick Filter Buttons */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                ကား ရွေးချယ်ပါ
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                အမြန်ရွေးချယ်ရန်
               </label>
-              <select
-                value={filters.carId}
-                onChange={(e) =>
-                  setFilters({ ...filters, carId: e.target.value })
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">အားလုံး</option>
-                {cars.map((car) => (
-                  <option key={car.id} value={car.id}>
-                    {car.name} ({car.plateNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                ကာလ
-              </label>
-              <select
-                value={filters.period}
-                onChange={(e) =>
-                  setFilters({ ...filters, period: e.target.value })
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="today">ယနေ့</option>
-                <option value="month">ဤလ</option>
-                <option value="year">ဤနှစ်</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                ရက်စွဲ
-              </label>
-              <input
-                type={
-                  filters.period === "today"
-                    ? "date"
-                    : filters.period === "month"
-                    ? "month"
-                    : "number"
-                }
-                value={
-                  filters.period === "today"
-                    ? format(filters.date, "yyyy-MM-dd")
-                    : filters.period === "month"
-                    ? format(filters.date, "yyyy-MM")
-                    : filters.date.getFullYear().toString()
-                }
-                onChange={(e) => {
-                  let newDate: Date;
-                  if (filters.period === "today") {
-                    newDate = new Date(e.target.value);
-                  } else if (filters.period === "month") {
-                    const [year, month] = e.target.value.split("-");
-                    newDate = new Date(parseInt(year), parseInt(month) - 1, 1);
-                  } else {
-                    newDate = new Date(parseInt(e.target.value), 0, 1);
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() =>
+                    setFilters({
+                      ...filters,
+                      period: "today",
+                      date: new Date(),
+                    })
                   }
-                  setFilters({ ...filters, date: newDate });
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-              />
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    filters.period === "today" &&
+                    format(filters.date, "yyyy-MM-dd") ===
+                      format(new Date(), "yyyy-MM-dd")
+                      ? "bg-green-500 text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  ယနေ့
+                </button>
+                <button
+                  onClick={() => {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    setFilters({
+                      ...filters,
+                      period: "today",
+                      date: yesterday,
+                    });
+                  }}
+                  className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                >
+                  မနေ့က
+                </button>
+                <button
+                  onClick={() =>
+                    setFilters({
+                      ...filters,
+                      period: "month",
+                      date: new Date(),
+                    })
+                  }
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    filters.period === "month" &&
+                    format(filters.date, "yyyy-MM") ===
+                      format(new Date(), "yyyy-MM")
+                      ? "bg-green-500 text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  ဤလ
+                </button>
+                <button
+                  onClick={() => {
+                    const lastMonth = new Date();
+                    lastMonth.setMonth(lastMonth.getMonth() - 1);
+                    setFilters({
+                      ...filters,
+                      period: "month",
+                      date: lastMonth,
+                    });
+                  }}
+                  className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                >
+                  ပြီးခဲ့သောလ
+                </button>
+                <button
+                  onClick={() =>
+                    setFilters({ ...filters, period: "year", date: new Date() })
+                  }
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    filters.period === "year" &&
+                    filters.date.getFullYear() === new Date().getFullYear()
+                      ? "bg-green-500 text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  ဤနှစ်
+                </button>
+              </div>
+            </div>
+
+            {/* Detailed Filters */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Car Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  ကား ရွေးချယ်ပါ
+                </label>
+                <div className="relative">
+                  <select
+                    value={filters.carId}
+                    onChange={(e) =>
+                      setFilters({ ...filters, carId: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white"
+                  >
+                    <option value="all">🚗 အားလုံး</option>
+                    {cars.map((car) => (
+                      <option key={car.id} value={car.id}>
+                        🚙 {car.name} ({car.plateNumber})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                    <svg
+                      className="w-4 h-4 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Period Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  ကာလ ရွေးချယ်ပါ
+                </label>
+                <div className="relative">
+                  <select
+                    value={filters.period}
+                    onChange={(e) =>
+                      setFilters({ ...filters, period: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white"
+                  >
+                    <option value="today">📅 တစ်နေ့</option>
+                    <option value="month">📆 တစ်လ</option>
+                    <option value="year">🗓️ တစ်နှစ်</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                    <svg
+                      className="w-4 h-4 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Date Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {filters.period === "today"
+                    ? "ရက်စွဲ"
+                    : filters.period === "month"
+                    ? "လ/နှစ်"
+                    : "နှစ်"}
+                </label>
+                <input
+                  type={
+                    filters.period === "today"
+                      ? "date"
+                      : filters.period === "month"
+                      ? "month"
+                      : "number"
+                  }
+                  value={
+                    filters.period === "today"
+                      ? format(filters.date, "yyyy-MM-dd")
+                      : filters.period === "month"
+                      ? format(filters.date, "yyyy-MM")
+                      : filters.date.getFullYear().toString()
+                  }
+                  onChange={(e) => {
+                    let newDate: Date;
+                    if (filters.period === "today") {
+                      newDate = new Date(e.target.value);
+                    } else if (filters.period === "month") {
+                      const [year, month] = e.target.value.split("-");
+                      newDate = new Date(
+                        parseInt(year),
+                        parseInt(month) - 1,
+                        1
+                      );
+                    } else {
+                      newDate = new Date(parseInt(e.target.value), 0, 1);
+                    }
+                    setFilters({ ...filters, date: newDate });
+                  }}
+                  min={filters.period === "year" ? "2020" : undefined}
+                  max={
+                    filters.period === "year"
+                      ? new Date().getFullYear().toString()
+                      : undefined
+                  }
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Reset Filter Button */}
+            <div className="flex justify-end">
+              <button
+                onClick={() =>
+                  setFilters({
+                    carId: "all",
+                    period: "month",
+                    date: new Date(),
+                  })
+                }
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                စစ်ထုတ်မှု ပြန်လည်သတ်မှတ်ရန်
+              </button>
             </div>
           </div>
         )}
-
-        <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
-          <span>
-            {filters.carId === "all"
-              ? "အားလုံး"
-              : cars.find((c) => c.id === filters.carId)?.name}{" "}
-            -
-            {filters.period === "today"
-              ? " ယနေ့"
-              : filters.period === "month"
-              ? " ဤလ"
-              : " ဤနှစ်"}
-          </span>
-          <span>
-            {incomeLoading ? "ရှာနေသည်..." : `${income.length} ဝင်ငွေ`}
-          </span>
-        </div>
       </div>
 
       {/* Income Form Modal */}
