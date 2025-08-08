@@ -66,7 +66,7 @@ function createMainWindow() {
           ? path.join(__dirname, "preload.js")
           : undefined,
       },
-      icon: path.join(__dirname, "assets/icon.png"),
+      icon: path.join(__dirname, "assets/icon.svg"),
       title: "Myanmar Car Finance Tracker",
       show: false,
     });
