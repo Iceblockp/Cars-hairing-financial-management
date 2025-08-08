@@ -548,7 +548,7 @@ export const Analytics: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">
                 စုစုပေါင်း ဝင်ငွေ
               </p>
-              <p className="text-2xl font-semibold text-green-600">
+              <p className="text-lg lg:text-xl font-semibold text-green-600 break-words leading-tight">
                 {formatMMK(summary.totalIncome)}
               </p>
             </div>
@@ -564,7 +564,7 @@ export const Analytics: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">
                 စုစုပေါင်း ကုန်ကျစရိတ်
               </p>
-              <p className="text-2xl font-semibold text-red-600">
+              <p className="text-lg lg:text-xl font-semibold text-red-600 break-words leading-tight">
                 {formatMMK(summary.totalExpense)}
               </p>
             </div>
@@ -581,7 +581,7 @@ export const Analytics: React.FC = () => {
                 စုစုပေါင်း အမြတ်
               </p>
               <p
-                className={`text-2xl font-semibold ${
+                className={`text-lg lg:text-xl font-semibold break-words leading-tight ${
                   summary.profit >= 0 ? "text-green-600" : "text-red-600"
                 }`}
               >

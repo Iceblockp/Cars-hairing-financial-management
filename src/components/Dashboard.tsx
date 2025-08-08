@@ -195,46 +195,50 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* Today's Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white rounded-lg shadow-md p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
+        <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <TrendingUp className="h-8 w-8 text-green-500" />
+              <TrendingUp className="h-6 w-6 lg:h-8 lg:w-8 text-green-500" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">ယနေ့ ဝင်ငွေ</p>
-              <p className="text-2xl font-semibold text-gray-900">
+            <div className="ml-3 lg:ml-4 min-w-0 flex-1">
+              <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
+                ယနေ့ ဝင်ငွေ
+              </p>
+              <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900 break-words leading-tight">
                 {formatMMK(todayAnalytics?.totalIncome || 0)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <TrendingDown className="h-8 w-8 text-red-500" />
+              <TrendingDown className="h-6 w-6 lg:h-8 lg:w-8 text-red-500" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
+            <div className="ml-3 lg:ml-4 min-w-0 flex-1">
+              <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
                 ယနေ့ ကုန်ကျစရိတ်
               </p>
-              <p className="text-2xl font-semibold text-gray-900">
+              <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900 break-words leading-tight">
                 {formatMMK(todayAnalytics?.totalExpense || 0)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <DollarSign className="h-8 w-8 text-blue-500" />
+              <DollarSign className="h-6 w-6 lg:h-8 lg:w-8 text-blue-500" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">ယနေ့ အမြတ်</p>
+            <div className="ml-3 lg:ml-4 min-w-0 flex-1">
+              <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
+                ယနေ့ အမြတ်
+              </p>
               <p
-                className={`text-2xl font-semibold ${
+                className={`text-sm md:text-base lg:text-lg xl:text-xl font-semibold break-words leading-tight ${
                   (todayAnalytics?.profit || 0) >= 0
                     ? "text-green-600"
                     : "text-red-600"
@@ -246,16 +250,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <CarIcon className="h-8 w-8 text-purple-500" />
+              <CarIcon className="h-6 w-6 lg:h-8 lg:w-8 text-purple-500" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
+            <div className="ml-3 lg:ml-4 min-w-0 flex-1">
+              <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
                 လှုပ်ရှားသော ကားများ
               </p>
-              <p className="text-2xl font-semibold text-gray-900">
+              <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900">
                 {todayAnalytics?.carsActive || 0} / {cars.length}
               </p>
             </div>
@@ -264,27 +268,33 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* Monthly Summary */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+      <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
+        <h2 className="text-lg lg:text-xl font-semibold text-gray-900 mb-4">
           ဤလ အကျဉ်းချုပ်
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="text-center">
-            <p className="text-sm text-gray-500">စုစုပေါင်း ဝင်ငွေ</p>
-            <p className="text-2xl font-bold text-green-600">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+          <div className="text-center p-3 lg:p-4 bg-green-50 rounded-lg">
+            <p className="text-xs lg:text-sm text-gray-600 mb-2">
+              စုစုပေါင်း ဝင်ငွေ
+            </p>
+            <p className="text-sm md:text-base lg:text-lg xl:text-xl font-bold text-green-600 break-words leading-tight">
               {formatMMK(monthAnalytics?.totalIncome || 0)}
             </p>
           </div>
-          <div className="text-center">
-            <p className="text-sm text-gray-500">စုစုပေါင်း ကုန်ကျစရိတ်</p>
-            <p className="text-2xl font-bold text-red-600">
+          <div className="text-center p-3 lg:p-4 bg-red-50 rounded-lg">
+            <p className="text-xs lg:text-sm text-gray-600 mb-2">
+              စုစုပေါင်း ကုန်ကျစရိတ်
+            </p>
+            <p className="text-sm md:text-base lg:text-lg xl:text-xl font-bold text-red-600 break-words leading-tight">
               {formatMMK(monthAnalytics?.totalExpense || 0)}
             </p>
           </div>
-          <div className="text-center">
-            <p className="text-sm text-gray-500">စုစုပေါင်း အမြတ်</p>
+          <div className="text-center p-3 lg:p-4 bg-blue-50 rounded-lg">
+            <p className="text-xs lg:text-sm text-gray-600 mb-2">
+              စုစုပေါင်း အမြတ်
+            </p>
             <p
-              className={`text-2xl font-bold ${
+              className={`text-sm md:text-base lg:text-lg xl:text-xl font-bold break-words leading-tight ${
                 (monthAnalytics?.profit || 0) >= 0
                   ? "text-green-600"
                   : "text-red-600"
@@ -326,22 +336,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     ကားအမည်
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     ယာဉ်မောင်း
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     ဝင်ငွေ
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     ကုန်ကျစရိတ်
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     အမြတ်
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     ခရီးစဉ်များ
                   </th>
                 </tr>
@@ -349,28 +359,44 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <tbody className="bg-white divide-y divide-gray-200">
                 {carAnalytics.map((analytics) => (
                   <tr key={analytics.carId} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {analytics.carName}
+                    <td className="px-3 lg:px-6 py-4 text-sm font-medium text-gray-900">
+                      <div
+                        className="truncate max-w-[120px] lg:max-w-none"
+                        title={analytics.carName}
+                      >
+                        {analytics.carName}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {analytics.driverName}
+                    <td className="px-3 lg:px-6 py-4 text-sm text-gray-600">
+                      <div
+                        className="truncate max-w-[100px] lg:max-w-none"
+                        title={analytics.driverName}
+                      >
+                        {analytics.driverName}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-green-600">
-                      {formatMMK(analytics.totalIncome)}
+                    <td className="px-3 lg:px-6 py-4 text-xs lg:text-sm text-green-600">
+                      <div className="break-words leading-tight">
+                        {formatMMK(analytics.totalIncome)}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-red-600">
-                      {formatMMK(analytics.totalExpense)}
+                    <td className="px-3 lg:px-6 py-4 text-xs lg:text-sm text-red-600">
+                      <div className="break-words leading-tight">
+                        {formatMMK(analytics.totalExpense)}
+                      </div>
                     </td>
                     <td
-                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
+                      className={`px-3 lg:px-6 py-4 text-xs lg:text-sm font-medium ${
                         analytics.profit >= 0
                           ? "text-green-600"
                           : "text-red-600"
                       }`}
                     >
-                      {formatMMK(analytics.profit)}
+                      <div className="break-words leading-tight">
+                        {formatMMK(analytics.profit)}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {analytics.tripCount}
                     </td>
                   </tr>
@@ -382,34 +408,42 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
         <button
           onClick={() => onNavigate("income")}
-          className="bg-green-500 hover:bg-green-600 text-white p-6 rounded-lg shadow-md transition-colors"
+          className="bg-green-500 hover:bg-green-600 text-white p-4 lg:p-6 rounded-lg shadow-md transition-colors text-center"
         >
-          <TrendingUp className="h-8 w-8 mx-auto mb-2" />
-          <h3 className="text-lg font-semibold">ဝင်ငွေ ထည့်သွင်း</h3>
-          <p className="text-sm opacity-90">ခရီးစဉ် နှင့် ခရီးသည် ဝင်ငွေများ</p>
+          <TrendingUp className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
+          <h3 className="text-base lg:text-lg font-semibold mb-1">
+            ဝင်ငွေ ထည့်သွင်း
+          </h3>
+          <p className="text-xs lg:text-sm opacity-90">
+            ခရီးစဉ် နှင့် ခရီးသည် ဝင်ငွေများ
+          </p>
         </button>
 
         <button
           onClick={() => onNavigate("expenses")}
-          className="bg-red-500 hover:bg-red-600 text-white p-6 rounded-lg shadow-md transition-colors"
+          className="bg-red-500 hover:bg-red-600 text-white p-4 lg:p-6 rounded-lg shadow-md transition-colors text-center"
         >
-          <TrendingDown className="h-8 w-8 mx-auto mb-2" />
-          <h3 className="text-lg font-semibold">ကုန်ကျစရိတ် ထည့်သွင်း</h3>
-          <p className="text-sm opacity-90">
+          <TrendingDown className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
+          <h3 className="text-base lg:text-lg font-semibold mb-1">
+            ကုန်ကျစရိတ် ထည့်သွင်း
+          </h3>
+          <p className="text-xs lg:text-sm opacity-90">
             လောင်စာ၊ ယာဉ်မောင်း၊ ပြုပြင် ကုန်ကျစရိတ်များ
           </p>
         </button>
 
         <button
           onClick={() => onNavigate("analytics")}
-          className="bg-blue-500 hover:bg-blue-600 text-white p-6 rounded-lg shadow-md transition-colors"
+          className="bg-blue-500 hover:bg-blue-600 text-white p-4 lg:p-6 rounded-lg shadow-md transition-colors text-center sm:col-span-2 lg:col-span-1"
         >
-          <BarChart3 className="h-8 w-8 mx-auto mb-2" />
-          <h3 className="text-lg font-semibold">ပြည့်စုံသော ခွဲခြမ်း</h3>
-          <p className="text-sm opacity-90">
+          <BarChart3 className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
+          <h3 className="text-base lg:text-lg font-semibold mb-1">
+            ပြည့်စုံသော ခွဲခြမ်း
+          </h3>
+          <p className="text-xs lg:text-sm opacity-90">
             နေ့စဉ်၊ လစဉ်၊ နှစ်စဉ် ခွဲခြမ်းချက်များ
           </p>
         </button>
