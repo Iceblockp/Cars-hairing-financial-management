@@ -2,6 +2,8 @@
   "name": "myanmar-car-finance-tracker",
   "private": true,
   "version": "1.0.0",
+  "description": "A professional car rental and transportation business management system designed for Myanmar businesses",
+  "author": "Myanmar Car Finance Tracker Team",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +13,10 @@
     "electron": "electron .",
     "electron-dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
     "build-electron": "npm run build && electron-builder",
-    "dist": "npm run build && electron-builder --publish=never"
+    "dist": "npm run build && electron-builder --publish=never",
+    "build-win": "npm run build && electron-builder --win --x64",
+    "build-mac": "npm run build && electron-builder --mac",
+    "build-linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.84.1",
@@ -32,7 +37,7 @@
     "autoprefixer": "^10.4.18",
     "concurrently": "^8.2.2",
     "electron": "^28.0.0",
-    "electron-builder": "^24.9.1",
+    "electron-builder": "^24.13.3",
     "eslint": "^9.9.1",
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.11",
@@ -54,16 +59,41 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "node_modules/**/*"
+      "!**/*.map",
+      "!**/node_modules/.cache",
+      "!**/test",
+      "!**/*.test.*",
+      "!**/src",
+      "!**/public",
+      "!**/.git",
+      "!**/README.md"
     ],
     "mac": {
       "icon": "electron/assets/icon.icns"
     },
     "win": {
-      "icon": "electron/assets/icon.ico"
+      "icon": "electron/assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "compression": "maximum"
     },
     "linux": {
       "icon": "electron/assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Myanmar Car Finance Tracker",
+      "installerIcon": "electron/assets/icon.ico",
+      "uninstallerIcon": "electron/assets/icon.ico"
     }
   }
 }
