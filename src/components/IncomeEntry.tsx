@@ -66,7 +66,7 @@ export const IncomeEntry: React.FC = () => {
   const handleAddIncome = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const loadingToast = toast.loading("ဝင်ငွေ သိမ်းနေသည်...");
+    const loadingToast = toast.loading("Saving Income...");
 
     try {
       const incomeData: Income = {
@@ -89,12 +89,12 @@ export const IncomeEntry: React.FC = () => {
       await addIncomeMutation.mutateAsync(incomeData);
       resetForm();
       setShowIncomeForm(false);
-      toast.success("ဝင်ငွေ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+      toast.success("Income has been added successfully", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error adding income:", error);
-      toast.error("ဝင်ငွေထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when adding income", {
         id: loadingToast,
       });
     }
@@ -119,7 +119,7 @@ export const IncomeEntry: React.FC = () => {
     e.preventDefault();
     if (!editingIncome) return;
 
-    const loadingToast = toast.loading("ဝင်ငွေ ပြင်ဆင်နေသည်...");
+    const loadingToast = toast.loading("Editing income...");
 
     try {
       const updatedIncome: Income = {
@@ -143,12 +143,12 @@ export const IncomeEntry: React.FC = () => {
       resetForm();
       setShowEditForm(false);
       setEditingIncome(null);
-      toast.success("ဝင်ငွေ အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ", {
+      toast.success("Income has been updated successfully", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error updating income:", error);
-      toast.error("ဝင်ငွေပြင်ဆင်ရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when updating income", {
         id: loadingToast,
       });
     }
@@ -162,16 +162,20 @@ export const IncomeEntry: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!incomeToDelete) return;
 
-    const loadingToast = toast.loading("ဝင်ငွေ ဖျက်နေသည်...");
+    const loadingToast = toast.loading("Deleting income...");
 
     try {
       await deleteIncomeMutation.mutateAsync(incomeToDelete.id);
       setShowDeleteConfirm(false);
       setIncomeToDelete(null);
-      toast.success("ဝင်ငွေ အောင်မြင်စွာ ဖျက်ပြီးပါပြီ", { id: loadingToast });
+      toast.success("Income has been deleted successfully", {
+        id: loadingToast,
+      });
     } catch (error) {
       console.error("Error deleting income:", error);
-      toast.error("ဝင်ငွေဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်", { id: loadingToast });
+      toast.error("There is an error when deleting income", {
+        id: loadingToast,
+      });
     }
   };
 
@@ -197,11 +201,11 @@ export const IncomeEntry: React.FC = () => {
   const getIncomeTypeText = (type: string) => {
     switch (type) {
       case "route":
-        return "လမ်းကြောင်း";
+        return "Route";
       case "passenger":
-        return "ခရီးသည်";
+        return "Passenger";
       case "other":
-        return "အခြား";
+        return "Other";
       default:
         return type;
     }
@@ -210,15 +214,13 @@ export const IncomeEntry: React.FC = () => {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">
-          ဝင်ငွေ ထည့်သွင်းမှု
-        </h1>
+        <h1 className="text-3xl font-bold text-gray-900">Income Management</h1>
         <button
           onClick={() => setShowIncomeForm(true)}
           className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
           <Plus className="h-5 w-5" />
-          <span>ဝင်ငွေ ထည့်သွင်း</span>
+          <span>Add income</span>
         </button>
       </div>
 
@@ -233,19 +235,20 @@ export const IncomeEntry: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">
-                  ဝင်ငွေ စစ်ထုတ်မှု
+                  Income Filter
                 </h3>
                 <p className="text-sm text-gray-600">
                   {filters.carId === "all"
-                    ? "အားလုံး"
+                    ? "all"
                     : cars.find((c) => c.id === filters.carId)?.name}{" "}
                   •
                   {filters.period === "today"
-                    ? " ယနေ့"
+                    ? " Today"
                     : filters.period === "month"
-                    ? " ဤလ"
-                    : " ဤနှစ်"}{" "}
-                  •{incomeLoading ? " ရှာနေသည်..." : ` ${income.length} ဝင်ငွေ`}
+                    ? " this Month"
+                    : " This year"}{" "}
+                  •
+                  {incomeLoading ? " Searching..." : ` ${income.length} Income`}
                 </p>
               </div>
             </div>
@@ -258,7 +261,7 @@ export const IncomeEntry: React.FC = () => {
               }`}
             >
               <Filter className="h-4 w-4" />
-              <span>{showFilters ? "ပိတ်ရန်" : "စစ်ထုတ်ရန်"}</span>
+              <span>{showFilters ? "Close" : "Filter"}</span>
             </button>
           </div>
         </div>
@@ -269,7 +272,7 @@ export const IncomeEntry: React.FC = () => {
             {/* Quick Filter Buttons */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-3">
-                အမြန်ရွေးချယ်ရန်
+                Quick Filter
               </label>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -288,7 +291,7 @@ export const IncomeEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ယနေ့
+                  Today
                 </button>
                 <button
                   onClick={() => {
@@ -302,7 +305,7 @@ export const IncomeEntry: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
                 >
-                  မနေ့က
+                  Yesterday
                 </button>
                 <button
                   onClick={() =>
@@ -320,7 +323,7 @@ export const IncomeEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ဤလ
+                  This Month
                 </button>
                 <button
                   onClick={() => {
@@ -334,7 +337,7 @@ export const IncomeEntry: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
                 >
-                  ပြီးခဲ့သောလ
+                  Last Month
                 </button>
                 <button
                   onClick={() =>
@@ -347,7 +350,7 @@ export const IncomeEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ဤနှစ်
+                  This year
                 </button>
               </div>
             </div>
@@ -357,7 +360,7 @@ export const IncomeEntry: React.FC = () => {
               {/* Car Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <div className="relative">
                   <select
@@ -367,7 +370,7 @@ export const IncomeEntry: React.FC = () => {
                     }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white"
                   >
-                    <option value="all">🚗 အားလုံး</option>
+                    <option value="all">🚗 All</option>
                     {cars.map((car) => (
                       <option key={car.id} value={car.id}>
                         🚙 {car.name} ({car.plateNumber})
@@ -395,7 +398,7 @@ export const IncomeEntry: React.FC = () => {
               {/* Period Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  ကာလ ရွေးချယ်ပါ
+                  Select Period
                 </label>
                 <div className="relative">
                   <select
@@ -405,9 +408,9 @@ export const IncomeEntry: React.FC = () => {
                     }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white"
                   >
-                    <option value="today">📅 တစ်နေ့</option>
-                    <option value="month">📆 တစ်လ</option>
-                    <option value="year">🗓️ တစ်နှစ်</option>
+                    <option value="today">📅 Day</option>
+                    <option value="month">📆 Month</option>
+                    <option value="year">🗓️ Year</option>
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
                     <svg
@@ -431,10 +434,10 @@ export const IncomeEntry: React.FC = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {filters.period === "today"
-                    ? "ရက်စွဲ"
+                    ? "Date"
                     : filters.period === "month"
-                    ? "လ/နှစ်"
-                    : "နှစ်"}
+                    ? "Month/Year"
+                    : "Year"}
                 </label>
                 <input
                   type={
@@ -490,7 +493,7 @@ export const IncomeEntry: React.FC = () => {
                 }
                 className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                စစ်ထုတ်မှု ပြန်လည်သတ်မှတ်ရန်
+                Reset Filter
               </button>
             </div>
           </div>
@@ -501,13 +504,11 @@ export const IncomeEntry: React.FC = () => {
       {showIncomeForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">
-              ဝင်ငွေအသစ် ထည့်သွင်းရန်
-            </h2>
+            <h2 className="text-xl font-semibold mb-4">Add New Income</h2>
             <form onSubmit={handleAddIncome} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <select
                   required
@@ -515,7 +516,7 @@ export const IncomeEntry: React.FC = () => {
                   onChange={(e) => handleCarChange(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="">ကား ရွေးချယ်ပါ</option>
+                  <option value="">Select Car</option>
                   {cars.map((car) => (
                     <option key={car.id} value={car.id}>
                       {car.name} ({car.plateNumber})
@@ -526,7 +527,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ဝင်ငွေ အမျိုးအစား
+                  Income Type
                 </label>
                 <select
                   value={newIncome.type}
@@ -538,9 +539,9 @@ export const IncomeEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="route">လမ်းကြောင်း ဝင်ငွေ</option>
-                  <option value="passenger">ခရီးသည် ဝင်ငွေ</option>
-                  <option value="other">အခြား ဝင်ငွေ</option>
+                  <option value="route">Route</option>
+                  <option value="passenger">Passenger</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
 
@@ -549,7 +550,7 @@ export const IncomeEntry: React.FC = () => {
                 <>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      မှ (မြို့)
+                      From (City)
                     </label>
                     <input
                       type="text"
@@ -559,13 +560,13 @@ export const IncomeEntry: React.FC = () => {
                         setNewIncome({ ...newIncome, fromCity: e.target.value })
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                      placeholder="ဥပမာ: ရန်ကုန်"
+                      placeholder="eg: Yangon"
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      သို့ (မြို့)
+                      To (City)
                     </label>
                     <input
                       type="text"
@@ -575,7 +576,7 @@ export const IncomeEntry: React.FC = () => {
                         setNewIncome({ ...newIncome, toCity: e.target.value })
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                      placeholder="ဥပမာ: မန္တလေး"
+                      placeholder="eg: Mandalay"
                     />
                   </div>
                 </>
@@ -584,7 +585,7 @@ export const IncomeEntry: React.FC = () => {
               {newIncome.type === "passenger" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    ခရီးသည် အရေအတွက်
+                    Number of Passenger
                   </label>
                   <input
                     type="number"
@@ -597,14 +598,14 @@ export const IncomeEntry: React.FC = () => {
                       })
                     }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                    placeholder="ခရီးသည် အရေအတွက်"
+                    placeholder="Number of Passenger"
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ငွေပမာဏ (ကျပ်)
+                  Amount (Kyat)
                 </label>
                 <input
                   type="number"
@@ -624,7 +625,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ရက်စွဲ
+                  Date
                 </label>
                 <input
                   type="date"
@@ -639,7 +640,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  မှတ်ချက်
+                  Note
                 </label>
                 <textarea
                   value={newIncome.description}
@@ -648,7 +649,7 @@ export const IncomeEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   rows={3}
-                  placeholder="အပိုမှတ်ချက်များ..."
+                  placeholder="Notes..."
                 />
               </div>
 
@@ -658,16 +659,14 @@ export const IncomeEntry: React.FC = () => {
                   disabled={addIncomeMutation.isPending}
                   className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  {addIncomeMutation.isPending
-                    ? "သိမ်းနေသည်..."
-                    : "သိမ်းဆည်းမည်"}
+                  {addIncomeMutation.isPending ? "saving..." : "Save"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowIncomeForm(false)}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -679,11 +678,11 @@ export const IncomeEntry: React.FC = () => {
       {showEditForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">ဝင်ငွေ ပြင်ဆင်ရန်</h2>
+            <h2 className="text-xl font-semibold mb-4">Update income</h2>
             <form onSubmit={handleUpdateIncome} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <select
                   required
@@ -691,7 +690,7 @@ export const IncomeEntry: React.FC = () => {
                   onChange={(e) => handleCarChange(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="">ကား ရွေးချယ်ပါ</option>
+                  <option value="">Select Car</option>
                   {cars.map((car) => (
                     <option key={car.id} value={car.id}>
                       {car.name} ({car.plateNumber})
@@ -702,7 +701,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ဝင်ငွေ အမျိုးအစား
+                  Income type
                 </label>
                 <select
                   value={newIncome.type}
@@ -714,9 +713,9 @@ export const IncomeEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="route">လမ်းကြောင်း ဝင်ငွေ</option>
-                  <option value="passenger">ခရီးသည် ဝင်ငွေ</option>
-                  <option value="other">အခြား ဝင်ငွေ</option>
+                  <option value="route">Route Income</option>
+                  <option value="passenger">Passenger Income</option>
+                  <option value="other">Other Income</option>
                 </select>
               </div>
 
@@ -725,7 +724,7 @@ export const IncomeEntry: React.FC = () => {
                 <>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      မှ (မြို့)
+                      From (City)
                     </label>
                     <input
                       type="text"
@@ -735,13 +734,13 @@ export const IncomeEntry: React.FC = () => {
                         setNewIncome({ ...newIncome, fromCity: e.target.value })
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                      placeholder="ဥပမာ: ရန်ကုန်"
+                      placeholder="eg: Yangon"
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      သို့ (မြို့)
+                      To (City)
                     </label>
                     <input
                       type="text"
@@ -751,7 +750,7 @@ export const IncomeEntry: React.FC = () => {
                         setNewIncome({ ...newIncome, toCity: e.target.value })
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                      placeholder="ဥပမာ: မန္တလေး"
+                      placeholder="eg: Mandalay"
                     />
                   </div>
                 </>
@@ -760,7 +759,7 @@ export const IncomeEntry: React.FC = () => {
               {newIncome.type === "passenger" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    ခရီးသည် အရေအတွက်
+                    Number of Passenger
                   </label>
                   <input
                     type="number"
@@ -773,14 +772,14 @@ export const IncomeEntry: React.FC = () => {
                       })
                     }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                    placeholder="ခရီးသည် အရေအတွက်"
+                    placeholder="Number of Passenger"
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ငွေပမာဏ (ကျပ်)
+                  Amount (Kyat)
                 </label>
                 <input
                   type="number"
@@ -800,7 +799,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ရက်စွဲ
+                  Date
                 </label>
                 <input
                   type="date"
@@ -815,7 +814,7 @@ export const IncomeEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  မှတ်ချက်
+                  Notes
                 </label>
                 <textarea
                   value={newIncome.description}
@@ -824,7 +823,7 @@ export const IncomeEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   rows={3}
-                  placeholder="အပိုမှတ်ချက်များ..."
+                  placeholder="Notes..."
                 />
               </div>
 
@@ -834,9 +833,7 @@ export const IncomeEntry: React.FC = () => {
                   disabled={updateIncomeMutation.isPending}
                   className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  {updateIncomeMutation.isPending
-                    ? "ပြင်ဆင်နေသည်..."
-                    : "ပြင်ဆင်မည်"}
+                  {updateIncomeMutation.isPending ? "Updating..." : "Update"}
                 </button>
                 <button
                   type="button"
@@ -846,7 +843,7 @@ export const IncomeEntry: React.FC = () => {
                   }}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -859,35 +856,33 @@ export const IncomeEntry: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md">
             <h2 className="text-xl font-semibold mb-4 text-red-600">
-              ဝင်ငွေ ဖျက်ရန် အတည်ပြုပါ
+              Income Delete Confirmation
             </h2>
             <div className="mb-6">
               <p className="text-gray-700 mb-2">
-                သင်သည် အောက်ပါဝင်ငွေကို ဖျက်လိုသည်မှာ သေချာပါသလား?
+                Are you sure to delete this income?
               </p>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="font-semibold text-gray-900">
                   {getCarName(incomeToDelete.carId)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  အမျိုးအစား: {getIncomeTypeText(incomeToDelete.type)}
+                  Income Type: {getIncomeTypeText(incomeToDelete.type)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  ပမာဏ: {formatMMK(incomeToDelete.amount)}
+                  Amount: {formatMMK(incomeToDelete.amount)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  ရက်စွဲ:{" "}
-                  {format(new Date(incomeToDelete.date), "MMM dd, yyyy")}
+                  Date: {format(new Date(incomeToDelete.date), "MMM dd, yyyy")}
                 </p>
                 {incomeToDelete.fromCity && incomeToDelete.toCity && (
                   <p className="text-sm text-gray-600">
-                    လမ်းကြောင်း: {incomeToDelete.fromCity} →{" "}
-                    {incomeToDelete.toCity}
+                    Route: {incomeToDelete.fromCity} → {incomeToDelete.toCity}
                   </p>
                 )}
               </div>
               <p className="text-red-600 text-sm mt-3 font-medium">
-                ⚠️ ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ပြင်ဆင်၍ မရပါ။
+                ⚠️ Can not restore this action။
               </p>
             </div>
             <div className="flex space-x-3">
@@ -896,7 +891,7 @@ export const IncomeEntry: React.FC = () => {
                 disabled={deleteIncomeMutation.isPending}
                 className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors font-medium"
               >
-                {deleteIncomeMutation.isPending ? "ဖျက်နေသည်..." : "ဖျက်မည်"}
+                {deleteIncomeMutation.isPending ? "Deleting..." : "Delete"}
               </button>
               <button
                 onClick={() => {
@@ -905,7 +900,7 @@ export const IncomeEntry: React.FC = () => {
                 }}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
               >
-                မဖျက်တော့ပါ
+                Cancel
               </button>
             </div>
           </div>
@@ -915,28 +910,26 @@ export const IncomeEntry: React.FC = () => {
       {/* Income List */}
       <div className="bg-white rounded-lg shadow-md">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">ဝင်ငွေများ</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Income</h2>
         </div>
 
         {incomeLoading ? (
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
-            <span className="ml-2 text-gray-600">ရှာနေသည်...</span>
+            <span className="ml-2 text-gray-600">Searching...</span>
           </div>
         ) : income.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="h-16 w-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              ဝင်ငွေ မရှိသေးပါ
+              No Income yet
             </h3>
-            <p className="text-gray-500 mb-4">
-              ရွေးချယ်ထားသော ကာလအတွင်း ဝင်ငွေ မရှိပါ
-            </p>
+            <p className="text-gray-500 mb-4">No income in selected period.</p>
             <button
               onClick={() => setShowIncomeForm(true)}
               className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition-colors"
             >
-              ဝင်ငွေ ထည့်သွင်းရန်
+              Add income
             </button>
           </div>
         ) : (

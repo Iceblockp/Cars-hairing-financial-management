@@ -1,12 +1,14 @@
 export const formatMMK = (amount: number): string => {
-  return new Intl.NumberFormat('my-MM', {
-    style: 'currency',
-    currency: 'MMK',
+  return new Intl.NumberFormat("my-MM", {
+    style: "currency",
+    currency: "MMK",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount).replace('MMK', 'ကျပ်');
+  })
+    .format(amount)
+    .replace("MMK", "MMK");
 };
 
 export const formatNumber = (num: number): string => {
-  return new Intl.NumberFormat('my-MM').format(num);
+  return new Intl.NumberFormat("my-MM").format(num);
 };

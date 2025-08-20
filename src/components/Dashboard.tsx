@@ -187,10 +187,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">
-          ကားငှားရမ်းခြင်း စီမံခန့်ခွဲမှု စနစ်
+          Car investing financial management
         </h1>
         <div className="text-sm text-gray-500">
-          {format(new Date(), "yyyy ခုနှစ် MMMM လ dd ရက်")}
+          {format(new Date(), "yyyy  MMMM  dd ")}
         </div>
       </div>
 
@@ -203,7 +203,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="ml-3 lg:ml-4 min-w-0 flex-1">
               <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
-                ယနေ့ ဝင်ငွေ
+                Today Income
               </p>
               <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900 break-words leading-tight">
                 {formatMMK(todayAnalytics?.totalIncome || 0)}
@@ -219,7 +219,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="ml-3 lg:ml-4 min-w-0 flex-1">
               <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
-                ယနေ့ ကုန်ကျစရိတ်
+                Today Expense
               </p>
               <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900 break-words leading-tight">
                 {formatMMK(todayAnalytics?.totalExpense || 0)}
@@ -235,7 +235,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="ml-3 lg:ml-4 min-w-0 flex-1">
               <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
-                ယနေ့ အမြတ်
+                Today Profit
               </p>
               <p
                 className={`text-sm md:text-base lg:text-lg xl:text-xl font-semibold break-words leading-tight ${
@@ -257,7 +257,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="ml-3 lg:ml-4 min-w-0 flex-1">
               <p className="text-xs lg:text-sm font-medium text-gray-500 mb-1">
-                လှုပ်ရှားသော ကားများ
+                Active cars
               </p>
               <p className="text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-gray-900">
                 {todayAnalytics?.carsActive || 0} / {cars.length}
@@ -270,12 +270,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       {/* Monthly Summary */}
       <div className="bg-white rounded-lg shadow-md p-4 lg:p-6">
         <h2 className="text-lg lg:text-xl font-semibold text-gray-900 mb-4">
-          ဤလ အကျဉ်းချုပ်
+          This Month Analytics
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
           <div className="text-center p-3 lg:p-4 bg-green-50 rounded-lg">
             <p className="text-xs lg:text-sm text-gray-600 mb-2">
-              စုစုပေါင်း ဝင်ငွေ
+              Total Income
             </p>
             <p className="text-sm md:text-base lg:text-lg xl:text-xl font-bold text-green-600 break-words leading-tight">
               {formatMMK(monthAnalytics?.totalIncome || 0)}
@@ -283,7 +283,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
           <div className="text-center p-3 lg:p-4 bg-red-50 rounded-lg">
             <p className="text-xs lg:text-sm text-gray-600 mb-2">
-              စုစုပေါင်း ကုန်ကျစရိတ်
+              Total Expense
             </p>
             <p className="text-sm md:text-base lg:text-lg xl:text-xl font-bold text-red-600 break-words leading-tight">
               {formatMMK(monthAnalytics?.totalExpense || 0)}
@@ -291,7 +291,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
           <div className="text-center p-3 lg:p-4 bg-blue-50 rounded-lg">
             <p className="text-xs lg:text-sm text-gray-600 mb-2">
-              စုစုပေါင်း အမြတ်
+              Total profit
             </p>
             <p
               className={`text-sm md:text-base lg:text-lg xl:text-xl font-bold break-words leading-tight ${
@@ -310,25 +310,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-gray-900">
-            ကား အလိုက် စွမ်းဆောင်မှု
+            Car Performance
           </h2>
           <button
             onClick={() => onNavigate("cars")}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
-            အားလုံး ကြည့်ရှု
+            View All
           </button>
         </div>
 
         {carAnalytics.length === 0 ? (
           <div className="text-center py-8">
             <CarIcon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">ကားများ ထည့်သွင်းပါ</p>
+            <p className="text-gray-500">Add cars</p>
             <button
               onClick={() => onNavigate("cars")}
               className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
             >
-              ကား ထည့်သွင်း
+              Add Car
             </button>
           </div>
         ) : (
@@ -337,22 +337,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ကားအမည်
+                    Car Name
                   </th>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ယာဉ်မောင်း
+                    Driver
                   </th>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ဝင်ငွေ
+                    Income
                   </th>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ကုန်ကျစရိတ်
+                    Expense
                   </th>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    အမြတ်
+                    Profit
                   </th>
                   <th className="px-3 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ခရီးစဉ်များ
+                    Trips
                   </th>
                 </tr>
               </thead>
@@ -415,10 +415,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         >
           <TrendingUp className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
           <h3 className="text-base lg:text-lg font-semibold mb-1">
-            ဝင်ငွေ ထည့်သွင်း
+            Add Income
           </h3>
           <p className="text-xs lg:text-sm opacity-90">
-            ခရီးစဉ် နှင့် ခရီးသည် ဝင်ငွေများ
+            Trip and Passenger Income
           </p>
         </button>
 
@@ -428,10 +428,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         >
           <TrendingDown className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
           <h3 className="text-base lg:text-lg font-semibold mb-1">
-            ကုန်ကျစရိတ် ထည့်သွင်း
+            Add Expense
           </h3>
           <p className="text-xs lg:text-sm opacity-90">
-            လောင်စာ၊ ယာဉ်မောင်း၊ ပြုပြင် ကုန်ကျစရိတ်များ
+            Fuel, Driver, Repair expenses
           </p>
         </button>
 
@@ -441,10 +441,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         >
           <BarChart3 className="h-6 w-6 lg:h-8 lg:w-8 mx-auto mb-2" />
           <h3 className="text-base lg:text-lg font-semibold mb-1">
-            ပြည့်စုံသော ခွဲခြမ်း
+            Complete Analytics
           </h3>
           <p className="text-xs lg:text-sm opacity-90">
-            နေ့စဉ်၊ လစဉ်၊ နှစ်စဉ် ခွဲခြမ်းချက်များ
+            daily, monthly, yearly analytics
           </p>
         </button>
       </div>

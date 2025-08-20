@@ -55,7 +55,7 @@ export const ExpenseEntry: React.FC = () => {
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const loadingToast = toast.loading("ကုန်ကျစရိတ် သိမ်းနေသည်...");
+    const loadingToast = toast.loading("Saving Expense...");
 
     try {
       const expense: Expense = {
@@ -76,12 +76,12 @@ export const ExpenseEntry: React.FC = () => {
       await addExpenseMutation.mutateAsync(expense);
       resetForm();
       setShowExpenseForm(false);
-      toast.success("ကုန်ကျစရိတ် အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+      toast.success("Expense has been added successfully.", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error adding expense:", error);
-      toast.error("ကုန်ကျစရိတ်ထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when adding expense", {
         id: loadingToast,
       });
     }
@@ -104,7 +104,7 @@ export const ExpenseEntry: React.FC = () => {
     e.preventDefault();
     if (!editingExpense) return;
 
-    const loadingToast = toast.loading("ကုန်ကျစရိတ် ပြင်ဆင်နေသည်...");
+    const loadingToast = toast.loading("Updating expense...");
 
     try {
       const updatedExpense: Expense = {
@@ -126,12 +126,12 @@ export const ExpenseEntry: React.FC = () => {
       resetForm();
       setShowEditForm(false);
       setEditingExpense(null);
-      toast.success("ကုန်ကျစရိတ် အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ", {
+      toast.success("Expense has been updated successfully", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error updating expense:", error);
-      toast.error("ကုန်ကျစရိတ်ပြင်ဆင်ရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when updating expense", {
         id: loadingToast,
       });
     }
@@ -145,18 +145,18 @@ export const ExpenseEntry: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!expenseToDelete) return;
 
-    const loadingToast = toast.loading("ကုန်ကျစရိတ် ဖျက်နေသည်...");
+    const loadingToast = toast.loading("Deleting expense...");
 
     try {
       await deleteExpenseMutation.mutateAsync(expenseToDelete.id);
       setShowDeleteConfirm(false);
       setExpenseToDelete(null);
-      toast.success("ကုန်ကျစရိတ် အောင်မြင်စွာ ဖျက်ပြီးပါပြီ", {
+      toast.success("Expense has been deleted successfully", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error deleting expense:", error);
-      toast.error("ကုန်ကျစရိတ်ဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when deleteing expense", {
         id: loadingToast,
       });
     }
@@ -182,15 +182,15 @@ export const ExpenseEntry: React.FC = () => {
   const getExpenseTypeText = (type: string) => {
     switch (type) {
       case "fuel":
-        return "လောင်စာဆီ";
+        return "Fuel";
       case "driver":
-        return "ယာဉ်မောင်း လခ";
+        return "Driver";
       case "repair":
-        return "ပြုပြင်ခြင်း";
+        return "Repair";
       case "maintenance":
-        return "ထိန်းသိမ်းခြင်း";
+        return "Maintence";
       case "other":
-        return "အခြား";
+        return "Other";
       default:
         return type;
     }
@@ -214,15 +214,13 @@ export const ExpenseEntry: React.FC = () => {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">
-          ကုန်ကျစရိတ် ထည့်သွင်းမှု
-        </h1>
+        <h1 className="text-3xl font-bold text-gray-900">Expense Management</h1>
         <button
           onClick={() => setShowExpenseForm(true)}
           className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
           <Plus className="h-5 w-5" />
-          <span>ကုန်ကျစရိတ် ထည့်သွင်း</span>
+          <span>Add Expense</span>
         </button>
       </div>
 
@@ -230,13 +228,11 @@ export const ExpenseEntry: React.FC = () => {
       {showExpenseForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">
-              ကုန်ကျစရိတ်အသစ် ထည့်သွင်းရန်
-            </h2>
+            <h2 className="text-xl font-semibold mb-4">Add New Expense</h2>
             <form onSubmit={handleAddExpense} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <select
                   required
@@ -246,7 +242,7 @@ export const ExpenseEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="">ကား ရွေးချယ်ပါ</option>
+                  <option value="">Select Car</option>
                   {cars.map((car) => (
                     <option key={car.id} value={car.id}>
                       {car.name} ({car.plateNumber})
@@ -257,29 +253,34 @@ export const ExpenseEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကုန်ကျစရိတ် အမျိုးအစား
+                  Expense Type
                 </label>
                 <select
                   value={newExpense.type}
                   onChange={(e) =>
                     setNewExpense({
                       ...newExpense,
-                      type: e.target.value as "fuel" | "driver" | "repair" | "maintenance" | "other",
+                      type: e.target.value as
+                        | "fuel"
+                        | "driver"
+                        | "repair"
+                        | "maintenance"
+                        | "other",
                     })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="fuel">လောင်စာဆီ</option>
-                  <option value="driver">ယာဉ်မောင်း လခ</option>
-                  <option value="repair">ပြုပြင်ခြင်း</option>
-                  <option value="maintenance">ထိန်းသိမ်းခြင်း</option>
-                  <option value="other">အခြား</option>
+                  <option value="fuel">Fuel</option>
+                  <option value="driver">Driver Fee</option>
+                  <option value="repair">Repair</option>
+                  <option value="maintenance">Maintence</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ငွေပမာဏ (ကျပ်)
+                  Amount (kyat)
                 </label>
                 <input
                   type="number"
@@ -300,7 +301,7 @@ export const ExpenseEntry: React.FC = () => {
               {newExpense.type === "fuel" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    မိုင်ကိုင်းပမာဏ (ရွေးချယ်နိုင်သည်)
+                    mileage (optional)
                   </label>
                   <input
                     type="number"
@@ -313,14 +314,14 @@ export const ExpenseEntry: React.FC = () => {
                       })
                     }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
-                    placeholder="မိုင်ကိုင်းပမာဏ"
+                    placeholder="Mileage"
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ရက်စွဲ
+                  Date
                 </label>
                 <input
                   type="date"
@@ -335,7 +336,7 @@ export const ExpenseEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  မှတ်ချက် (ရွေးချယ်နိုင်သည်)
+                  Note (Optional)
                 </label>
                 <textarea
                   value={newExpense.description}
@@ -347,7 +348,7 @@ export const ExpenseEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                   rows={3}
-                  placeholder="ကုန်ကျစရိတ် အကြောင်း အသေးစိတ်..."
+                  placeholder="Detail for expense..."
                 />
               </div>
 
@@ -357,16 +358,14 @@ export const ExpenseEntry: React.FC = () => {
                   disabled={addExpenseMutation.isPending}
                   className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  {addExpenseMutation.isPending
-                    ? "သိမ်းနေသည်..."
-                    : "သိမ်းဆည်းမည်"}
+                  {addExpenseMutation.isPending ? "Saving..." : "Save"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowExpenseForm(false)}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -378,13 +377,11 @@ export const ExpenseEntry: React.FC = () => {
       {showEditForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">
-              ကုန်ကျစရိတ် ပြင်ဆင်ရန်
-            </h2>
+            <h2 className="text-xl font-semibold mb-4">Update Expense</h2>
             <form onSubmit={handleUpdateExpense} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <select
                   required
@@ -394,7 +391,7 @@ export const ExpenseEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="">ကား ရွေးချယ်ပါ</option>
+                  <option value="">Select Car</option>
                   {cars.map((car) => (
                     <option key={car.id} value={car.id}>
                       {car.name} ({car.plateNumber})
@@ -405,29 +402,34 @@ export const ExpenseEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကုန်ကျစရိတ် အမျိုးအစား
+                  Expense Type
                 </label>
                 <select
                   value={newExpense.type}
                   onChange={(e) =>
                     setNewExpense({
                       ...newExpense,
-                      type: e.target.value as "fuel" | "driver" | "repair" | "maintenance" | "other",
+                      type: e.target.value as
+                        | "fuel"
+                        | "driver"
+                        | "repair"
+                        | "maintenance"
+                        | "other",
                     })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="fuel">လောင်စာဆီ</option>
-                  <option value="driver">ယာဉ်မောင်း လခ</option>
-                  <option value="repair">ပြုပြင်ခြင်း</option>
-                  <option value="maintenance">ထိန်းသိမ်းခြင်း</option>
-                  <option value="other">အခြား</option>
+                  <option value="fuel">Fuel</option>
+                  <option value="driver">Driver </option>
+                  <option value="repair">Repair</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ငွေပမာဏ (ကျပ်)
+                  Amount (Kyat)
                 </label>
                 <input
                   type="number"
@@ -448,7 +450,7 @@ export const ExpenseEntry: React.FC = () => {
               {newExpense.type === "fuel" && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    မိုင်ကိုင်းပမာဏ (ရွေးချယ်နိုင်သည်)
+                    Mileage (optional)
                   </label>
                   <input
                     type="number"
@@ -461,14 +463,14 @@ export const ExpenseEntry: React.FC = () => {
                       })
                     }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
-                    placeholder="မိုင်ကိုင်းပမာဏ"
+                    placeholder="Mileage"
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ရက်စွဲ
+                  Date
                 </label>
                 <input
                   type="date"
@@ -483,7 +485,7 @@ export const ExpenseEntry: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  မှတ်ချက် (ရွေးချယ်နိုင်သည်)
+                  Note (Optional)
                 </label>
                 <textarea
                   value={newExpense.description}
@@ -495,7 +497,7 @@ export const ExpenseEntry: React.FC = () => {
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                   rows={3}
-                  placeholder="ကုန်ကျစရိတ် အကြောင်း အသေးစိတ်..."
+                  placeholder="Detail about expense..."
                 />
               </div>
 
@@ -505,9 +507,7 @@ export const ExpenseEntry: React.FC = () => {
                   disabled={updateExpenseMutation.isPending}
                   className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  {updateExpenseMutation.isPending
-                    ? "ပြင်ဆင်နေသည်..."
-                    : "ပြင်ဆင်မည်"}
+                  {updateExpenseMutation.isPending ? "Updating..." : "Update"}
                 </button>
                 <button
                   type="button"
@@ -517,7 +517,7 @@ export const ExpenseEntry: React.FC = () => {
                   }}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -530,29 +530,28 @@ export const ExpenseEntry: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md">
             <h2 className="text-xl font-semibold mb-4 text-red-600">
-              ကုန်ကျစရိတ် ဖျက်ရန် အတည်ပြုပါ
+              Expense Delete Confirmation
             </h2>
             <div className="mb-6">
               <p className="text-gray-700 mb-2">
-                သင်သည် အောက်ပါကုန်ကျစရိတ်ကို ဖျက်လိုသည်မှာ သေချာပါသလား?
+                Are you sure to delete this Expense?
               </p>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="font-semibold text-gray-900">
                   {getCarName(expenseToDelete.carId)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  အမျိုးအစား: {getExpenseTypeText(expenseToDelete.type)}
+                  Type: {getExpenseTypeText(expenseToDelete.type)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  ပမာဏ: {formatMMK(expenseToDelete.amount)}
+                  Amount: {formatMMK(expenseToDelete.amount)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  ရက်စွဲ:{" "}
-                  {format(new Date(expenseToDelete.date), "MMM dd, yyyy")}
+                  Date: {format(new Date(expenseToDelete.date), "MMM dd, yyyy")}
                 </p>
               </div>
               <p className="text-red-600 text-sm mt-3 font-medium">
-                ⚠️ ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ပြင်ဆင်၍ မရပါ။
+                ⚠️ Can not restore this action.
               </p>
             </div>
             <div className="flex space-x-3">
@@ -561,7 +560,7 @@ export const ExpenseEntry: React.FC = () => {
                 disabled={deleteExpenseMutation.isPending}
                 className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white py-2 px-4 rounded-md transition-colors font-medium"
               >
-                {deleteExpenseMutation.isPending ? "ဖျက်နေသည်..." : "ဖျက်မည်"}
+                {deleteExpenseMutation.isPending ? "Deleting..." : "Delete"}
               </button>
               <button
                 onClick={() => {
@@ -570,7 +569,7 @@ export const ExpenseEntry: React.FC = () => {
                 }}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
               >
-                မဖျက်တော့ပါ
+                Cancel
               </button>
             </div>
           </div>
@@ -588,22 +587,22 @@ export const ExpenseEntry: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">
-                  ကုန်ကျစရိတ် စစ်ထုတ်မှု
+                  Expense Filter
                 </h3>
                 <p className="text-sm text-gray-600">
                   {filters.carId === "all"
-                    ? "အားလုံး"
+                    ? "All"
                     : cars.find((c) => c.id === filters.carId)?.name}{" "}
                   •
                   {filters.period === "today"
-                    ? " ယနေ့"
+                    ? " Today"
                     : filters.period === "month"
-                    ? " ဤလ"
-                    : " ဤနှစ်"}{" "}
+                    ? " This Month"
+                    : " This Year"}{" "}
                   •
                   {expensesLoading
-                    ? " ရှာနေသည်..."
-                    : ` ${expenses.length} ကုန်ကျစရိတ်`}
+                    ? " Searching..."
+                    : ` ${expenses.length} Expense`}
                 </p>
               </div>
             </div>
@@ -616,7 +615,7 @@ export const ExpenseEntry: React.FC = () => {
               }`}
             >
               <Filter className="h-4 w-4" />
-              <span>{showFilters ? "ပိတ်ရန်" : "စစ်ထုတ်ရန်"}</span>
+              <span>{showFilters ? "Close" : "Filter"}</span>
             </button>
           </div>
         </div>
@@ -627,7 +626,7 @@ export const ExpenseEntry: React.FC = () => {
             {/* Quick Filter Buttons */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-3">
-                အမြန်ရွေးချယ်ရန်
+                Quick Filter
               </label>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -646,7 +645,7 @@ export const ExpenseEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ယနေ့
+                  Today
                 </button>
                 <button
                   onClick={() => {
@@ -660,7 +659,7 @@ export const ExpenseEntry: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
                 >
-                  မနေ့က
+                  Yesterday
                 </button>
                 <button
                   onClick={() =>
@@ -678,7 +677,7 @@ export const ExpenseEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ဤလ
+                  This Month
                 </button>
                 <button
                   onClick={() => {
@@ -692,7 +691,7 @@ export const ExpenseEntry: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
                 >
-                  ပြီးခဲ့သောလ
+                  Last Month
                 </button>
                 <button
                   onClick={() =>
@@ -705,7 +704,7 @@ export const ExpenseEntry: React.FC = () => {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  ဤနှစ်
+                  This Year
                 </button>
               </div>
             </div>
@@ -715,7 +714,7 @@ export const ExpenseEntry: React.FC = () => {
               {/* Car Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  ကား ရွေးချယ်ပါ
+                  Select Car
                 </label>
                 <div className="relative">
                   <select
@@ -725,7 +724,7 @@ export const ExpenseEntry: React.FC = () => {
                     }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent appearance-none bg-white"
                   >
-                    <option value="all">🚗 အားလုံး</option>
+                    <option value="all">🚗 All</option>
                     {cars.map((car) => (
                       <option key={car.id} value={car.id}>
                         🚙 {car.name} ({car.plateNumber})
@@ -753,7 +752,7 @@ export const ExpenseEntry: React.FC = () => {
               {/* Period Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  ကာလ ရွေးချယ်ပါ
+                  Select Period
                 </label>
                 <div className="relative">
                   <select
@@ -763,9 +762,9 @@ export const ExpenseEntry: React.FC = () => {
                     }
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent appearance-none bg-white"
                   >
-                    <option value="today">📅 တစ်နေ့</option>
-                    <option value="month">📆 တစ်လ</option>
-                    <option value="year">🗓️ တစ်နှစ်</option>
+                    <option value="today">📅 Day</option>
+                    <option value="month">📆 Month</option>
+                    <option value="year">🗓️ Year</option>
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
                     <svg
@@ -789,10 +788,10 @@ export const ExpenseEntry: React.FC = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {filters.period === "today"
-                    ? "ရက်စွဲ"
+                    ? "Date"
                     : filters.period === "month"
-                    ? "လ/နှစ်"
-                    : "နှစ်"}
+                    ? "Month/Year"
+                    : "Year"}
                 </label>
                 <input
                   type={
@@ -848,7 +847,7 @@ export const ExpenseEntry: React.FC = () => {
                 }
                 className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                စစ်ထုတ်မှု ပြန်လည်သတ်မှတ်ရန်
+                Reset Filter
               </button>
             </div>
           </div>
@@ -858,30 +857,28 @@ export const ExpenseEntry: React.FC = () => {
       {/* Expenses List */}
       <div className="bg-white rounded-lg shadow-md">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
-            ကုန်ကျစရိတ်များ
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900">Expenses</h2>
         </div>
 
         {expensesLoading ? (
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
-            <span className="ml-2 text-gray-600">ရှာနေသည်...</span>
+            <span className="ml-2 text-gray-600">Searching...</span>
           </div>
         ) : expenses.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="h-16 w-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              ကုန်ကျစရိတ် မရှိသေးပါ
+              No Expense yet
             </h3>
             <p className="text-gray-500 mb-4">
-              ရွေးချယ်ထားသော ကာလအတွင်း ကုန်ကျစရိတ် မရှိပါ
+              No Expense yet for selected period
             </p>
             <button
               onClick={() => setShowExpenseForm(true)}
               className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg transition-colors"
             >
-              ကုန်ကျစရိတ် ထည့်သွင်းရန်
+              Add Expense
             </button>
           </div>
         ) : (
@@ -908,7 +905,7 @@ export const ExpenseEntry: React.FC = () => {
                       </p>
                       {expense.mileage && (
                         <p className="text-sm text-gray-500">
-                          မိုင်ကိုင်း: {expense.mileage}
+                          Mileage: {expense.mileage}
                         </p>
                       )}
                     </div>
@@ -926,14 +923,14 @@ export const ExpenseEntry: React.FC = () => {
                       <button
                         onClick={() => handleEditExpense(expense)}
                         className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
-                        title="ပြင်ဆင်ရန်"
+                        title="Edit"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteClick(expense)}
                         className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-                        title="ဖျက်ရန်"
+                        title="Delete"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

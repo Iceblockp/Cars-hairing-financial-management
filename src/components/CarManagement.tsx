@@ -36,7 +36,7 @@ export const CarManagement: React.FC = () => {
   const handleAddCar = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const loadingToast = toast.loading("ကား သိမ်းနေသည်...");
+    const loadingToast = toast.loading("Adding Car...");
 
     try {
       const car: Car = {
@@ -56,13 +56,13 @@ export const CarManagement: React.FC = () => {
         driverPhone: "",
       });
       setShowAddForm(false);
-      toast.success("ကား အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ", {
+      toast.success("Car has been added successfully!", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error adding car:", error);
       toast.error(
-        "ကားထည့်သွင်းရာတွင် အမှားအယွင်းရှိပါသည်။ နံပါတ်ပြားသည် ထပ်ခါတူနေနိုင်ပါသည်။",
+        " There is an error when adding car. May be duplicate plate number. ",
         { id: loadingToast }
       );
     }
@@ -85,7 +85,7 @@ export const CarManagement: React.FC = () => {
     e.preventDefault();
     if (!editingCar) return;
 
-    const loadingToast = toast.loading("ကား ပြင်ဆင်နေသည်...");
+    const loadingToast = toast.loading("Editing Car...");
 
     try {
       const updatedCar: Car = {
@@ -105,13 +105,13 @@ export const CarManagement: React.FC = () => {
       });
       setShowEditForm(false);
       setEditingCar(null);
-      toast.success("ကား အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ", {
+      toast.success("Car has been updated successfully!", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error updating car:", error);
       toast.error(
-        "ကားပြင်ဆင်ရာတွင် အမှားအယွင်းရှိပါသည်။ နံပါတ်ပြားသည် ထပ်ခါတူနေနိုင်ပါသည်။",
+        "There is an error when updaing car. May be duplicate plate number.",
         { id: loadingToast }
       );
     }
@@ -125,19 +125,19 @@ export const CarManagement: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!carToDelete) return;
 
-    const loadingToast = toast.loading("ကား ဖျက်နေသည်...");
+    const loadingToast = toast.loading("Deleting Car...");
 
     try {
       await db.deleteCar(carToDelete.id);
       setCars(cars.filter((car) => car.id !== carToDelete.id));
       setShowDeleteConfirm(false);
       setCarToDelete(null);
-      toast.success("ကား အောင်မြင်စွာ ဖျက်ပြီးပါပြီ", {
+      toast.success("Car has been deleted successfully!", {
         id: loadingToast,
       });
     } catch (error) {
       console.error("Error deleting car:", error);
-      toast.error("ကားဖျက်ရာတွင် အမှားအယွင်းရှိပါသည်", {
+      toast.error("There is an error when deleting car.", {
         id: loadingToast,
       });
     }
@@ -158,15 +158,13 @@ export const CarManagement: React.FC = () => {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">
-          ကားများ စီမံခန့်ခွဲမှု
-        </h1>
+        <h1 className="text-3xl font-bold text-gray-900">Cars Management</h1>
         <button
           onClick={() => setShowAddForm(true)}
           className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
           <Plus className="h-5 w-5" />
-          <span>ကားအသစ် ထည့်သွင်း</span>
+          <span>Add New Car</span>
         </button>
       </div>
 
@@ -174,11 +172,11 @@ export const CarManagement: React.FC = () => {
       {showAddForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md">
-            <h2 className="text-xl font-semibold mb-4">ကားအသစ် ထည့်သွင်းရန်</h2>
+            <h2 className="text-xl font-semibold mb-4">Add New Car</h2>
             <form onSubmit={handleAddCar} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကားအမည်
+                  Car Name
                 </label>
                 <input
                   type="text"
@@ -188,13 +186,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, name: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: ကား-၁"
+                  placeholder="eg: car-၁"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  နံပါတ်ပြား
+                  Plate Number
                 </label>
                 <input
                   type="text"
@@ -204,13 +202,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, plateNumber: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: 1A-1234"
+                  placeholder="eg: 1A-1234"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကားအမျိုးအစား
+                  Model
                 </label>
                 <input
                   type="text"
@@ -220,13 +218,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, model: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: Toyota Hiace"
+                  placeholder="eg: Toyota Hiace"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ထုတ်လုပ်သည့်နှစ်
+                  Year
                 </label>
                 <input
                   type="number"
@@ -243,7 +241,7 @@ export const CarManagement: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ယာဉ်မောင်းအမည်
+                  Driver Name
                 </label>
                 <input
                   type="text"
@@ -253,13 +251,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, driverName: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: မောင်မောင်"
+                  placeholder="eg: Mg Mg"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ယာဉ်မောင်း ဖုန်းနံပါတ် (ရွေးချယ်နိုင်သည်)
+                  Driver Phone (optional)
                 </label>
                 <input
                   type="tel"
@@ -268,7 +266,7 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, driverPhone: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: 09123456789"
+                  placeholder="eg: 09123456789"
                 />
               </div>
 
@@ -277,7 +275,7 @@ export const CarManagement: React.FC = () => {
                   type="submit"
                   className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  သိမ်းဆည်းမည်
+                  Save
                 </button>
                 <button
                   type="button"
@@ -287,7 +285,7 @@ export const CarManagement: React.FC = () => {
                   }}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -299,11 +297,11 @@ export const CarManagement: React.FC = () => {
       {showEditForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md">
-            <h2 className="text-xl font-semibold mb-4">ကား ပြင်ဆင်ရန်</h2>
+            <h2 className="text-xl font-semibold mb-4">Edit Car</h2>
             <form onSubmit={handleUpdateCar} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကားအမည်
+                  Car Name
                 </label>
                 <input
                   type="text"
@@ -313,13 +311,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, name: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: ကား-၁"
+                  placeholder="eg: Car-၁"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  နံပါတ်ပြား
+                  Plate Number
                 </label>
                 <input
                   type="text"
@@ -329,13 +327,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, plateNumber: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: 1A-1234"
+                  placeholder="eg: 1A-1234"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ကားအမျိုးအစား
+                  Modal
                 </label>
                 <input
                   type="text"
@@ -345,13 +343,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, model: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: Toyota Hiace"
+                  placeholder="eg: Toyota Hiace"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ထုတ်လုပ်သည့်နှစ်
+                  Year
                 </label>
                 <input
                   type="number"
@@ -368,7 +366,7 @@ export const CarManagement: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ယာဉ်မောင်းအမည်
+                  Driver Name
                 </label>
                 <input
                   type="text"
@@ -378,13 +376,13 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, driverName: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: မောင်မောင်"
+                  placeholder="eg: Mg Mg"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ယာဉ်မောင်း ဖုန်းနံပါတ် (ရွေးချယ်နိုင်သည်)
+                  Driver Phone (optional)
                 </label>
                 <input
                   type="tel"
@@ -393,7 +391,7 @@ export const CarManagement: React.FC = () => {
                     setNewCar({ ...newCar, driverPhone: e.target.value })
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="ဥပမာ: 09123456789"
+                  placeholder="eg: 09123456789"
                 />
               </div>
 
@@ -402,7 +400,7 @@ export const CarManagement: React.FC = () => {
                   type="submit"
                   className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition-colors"
                 >
-                  ပြင်ဆင်မည်
+                  Update
                 </button>
                 <button
                   type="button"
@@ -412,7 +410,7 @@ export const CarManagement: React.FC = () => {
                   }}
                   className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
                 >
-                  ပိတ်ရန်
+                  Close
                 </button>
               </div>
             </form>
@@ -425,26 +423,26 @@ export const CarManagement: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md">
             <h2 className="text-xl font-semibold mb-4 text-red-600">
-              ကား ဖျက်ရန် အတည်ပြုပါ
+              Confirm Delete
             </h2>
             <div className="mb-6">
               <p className="text-gray-700 mb-2">
-                သင်သည် အောက်ပါကားကို ဖျက်လိုသည်မှာ သေချာပါသလား?
+                Are you sure to delete this car?
               </p>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="font-semibold text-gray-900">
                   {carToDelete.name}
                 </p>
                 <p className="text-sm text-gray-600">
-                  နံပါတ်ပြား: {carToDelete.plateNumber}
+                  Plate Number: {carToDelete.plateNumber}
                 </p>
                 <p className="text-sm text-gray-600">
-                  ယာဉ်မောင်း: {carToDelete.driverName}
+                  Driver: {carToDelete.driverName}
                 </p>
               </div>
               <p className="text-red-600 text-sm mt-3 font-medium">
-                ⚠️ ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ပြင်ဆင်၍ မရပါ။ ကားနှင့်ဆက်စပ်သော
-                ဝင်ငွေ၊ ကုန်ကျစရိတ် အချက်အလက်များ ဆုံးရှုံးနိုင်ပါသည်။
+                ⚠️ Can not reverse this action. Income and Expense data related
+                to this car will be deleted.
               </p>
             </div>
             <div className="flex space-x-3">
@@ -452,7 +450,7 @@ export const CarManagement: React.FC = () => {
                 onClick={handleConfirmDelete}
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-md transition-colors font-medium"
               >
-                ဖျက်မည်
+                Delete
               </button>
               <button
                 onClick={() => {
@@ -461,7 +459,7 @@ export const CarManagement: React.FC = () => {
                 }}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
               >
-                မဖျက်တော့ပါ
+                Cancel
               </button>
             </div>
           </div>
@@ -490,14 +488,14 @@ export const CarManagement: React.FC = () => {
                 <button
                   onClick={() => handleEditCar(car)}
                   className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
-                  title="ပြင်ဆင်ရန်"
+                  title="Update"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDeleteClick(car)}
                   className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-                  title="ဖျက်ရန်"
+                  title="Cancel"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -506,25 +504,25 @@ export const CarManagement: React.FC = () => {
 
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">အမျိုးအစား:</span>
+                <span className="text-gray-600">Model:</span>
                 <span className="font-medium">{car.model}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">ထုတ်လုပ်သည့်နှစ်:</span>
+                <span className="text-gray-600">Year:</span>
                 <span className="font-medium">{car.year}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">ယာဉ်မောင်း:</span>
+                <span className="text-gray-600">Driver:</span>
                 <span className="font-medium">{car.driverName}</span>
               </div>
               {car.driverPhone && (
                 <div className="flex justify-between">
-                  <span className="text-gray-600">ဖုန်းနံပါတ်:</span>
+                  <span className="text-gray-600">Driver Phone:</span>
                   <span className="font-medium">{car.driverPhone}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-gray-600">ထည့်သွင်းသည့်ရက်:</span>
+                <span className="text-gray-600">Created Date:</span>
                 <span className="font-medium">
                   {new Date(car.createdAt).toLocaleDateString("my-MM")}
                 </span>
@@ -538,16 +536,16 @@ export const CarManagement: React.FC = () => {
         <div className="text-center py-12">
           <CarIcon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            ကားများ မရှိသေးပါ
+            There is no car yet.
           </h3>
           <p className="text-gray-500 mb-4">
-            သင်၏ ကားလုပ်ငန်း စတင်ရန် ပထမဆုံး ကားထည့်သွင်းပါ
+            Add your first car to start management.
           </p>
           <button
             onClick={() => setShowAddForm(true)}
             className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-colors"
           >
-            ကားအသစ် ထည့်သွင်းရန်
+            Add New Car
           </button>
         </div>
       )}

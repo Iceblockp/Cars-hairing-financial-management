@@ -286,34 +286,31 @@ export const Analytics: React.FC = () => {
   const getViewTitle = () => {
     const carName =
       selectedCarId === "all"
-        ? "အားလုံး"
+        ? "All"
         : cars.find((c) => c.id === selectedCarId)?.name || "";
     if (viewType === "daily") {
       return `${carName} - ${format(
         selectedDate,
-        "yyyy ခုနှစ် MMMM လ"
-      )} နေ့စဉ် ခွဲခြမ်း`;
+        "yyyy  MMMM "
+      )} Daily Analytics`;
     } else if (viewType === "monthly") {
-      return `${carName} - ${format(
-        selectedDate,
-        "yyyy ခုနှစ်"
-      )} လစဉ် ခွဲခြမ်း`;
+      return `${carName} - ${format(selectedDate, "yyyy ")} Monthly Analytics`;
     } else {
-      return `${carName} - နှစ်စဉ် ခွဲခြမ်း`;
+      return `${carName} - Yearly Analytics`;
     }
   };
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">ခွဲခြမ်းချက်များ</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Analytics</h1>
         <div className="flex space-x-2">
           <select
             value={selectedCarId}
             onChange={(e) => setSelectedCarId(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">အားလုံး</option>
+            <option value="all">All</option>
             {cars.map((car) => (
               <option key={car.id} value={car.id}>
                 {car.name} ({car.driverName})
@@ -328,7 +325,7 @@ export const Analytics: React.FC = () => {
                 : "bg-gray-200 text-gray-700 hover:bg-gray-300"
             }`}
           >
-            နေ့စဉ်
+            Daily
           </button>
           <button
             onClick={() => setViewType("monthly")}
@@ -338,7 +335,7 @@ export const Analytics: React.FC = () => {
                 : "bg-gray-200 text-gray-700 hover:bg-gray-300"
             }`}
           >
-            လစဉ်
+            Monthly
           </button>
           <button
             onClick={() => setViewType("yearly")}
@@ -348,7 +345,7 @@ export const Analytics: React.FC = () => {
                 : "bg-gray-200 text-gray-700 hover:bg-gray-300"
             }`}
           >
-            နှစ်စဉ်
+            Yearly
           </button>
         </div>
       </div>
@@ -383,21 +380,19 @@ export const Analytics: React.FC = () => {
       {carInsights && (
         <div className="mb-8 bg-white rounded-lg shadow-md p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">
-            {carInsights.carName} - အသေးစိတ် ခွဲခြမ်းချက်
+            {carInsights.carName} - Detail analytics
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="text-sm font-medium text-blue-800 mb-2">
-                ယာဉ်မောင်း
-              </h3>
+              <h3 className="text-sm font-medium text-blue-800 mb-2">Driver</h3>
               <p className="text-lg font-semibold text-blue-900">
                 {carInsights.driverName}
               </p>
             </div>
             <div className="bg-green-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-green-800 mb-2">
-                စုစုပေါင်း ခရီးစဉ်
+                Total Route
               </h3>
               <p className="text-lg font-semibold text-green-900">
                 {carInsights.totalTrips}
@@ -405,7 +400,7 @@ export const Analytics: React.FC = () => {
             </div>
             <div className="bg-purple-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-purple-800 mb-2">
-                စုစုပေါင်း ခရီးသည်
+                Total Passenger
               </h3>
               <p className="text-lg font-semibold text-purple-900">
                 {carInsights.totalPassengers}
@@ -413,7 +408,7 @@ export const Analytics: React.FC = () => {
             </div>
             <div className="bg-orange-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-orange-800 mb-2">
-                စုစုပေါင်း မိုင်ကိုင်း
+                Total Mileage
               </h3>
               <p className="text-lg font-semibold text-orange-900">
                 {carInsights.totalMileage}
@@ -424,7 +419,7 @@ export const Analytics: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-gray-800 mb-2">
-                ခရီးစဉ်တစ်ခုလျှင် ပျမ်းမျှ ဝင်ငွေ
+                Average income for each route
               </h3>
               <p className="text-lg font-semibold text-green-600">
                 {formatMMK(carInsights.avgIncomePerTrip)}
@@ -432,7 +427,7 @@ export const Analytics: React.FC = () => {
             </div>
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-gray-800 mb-2">
-                ခရီးစဉ်တစ်ခုလျှင် ပျမ်းမျှ ကုန်ကျစရိတ်
+                Average expense for each route
               </h3>
               <p className="text-lg font-semibold text-red-600">
                 {formatMMK(carInsights.avgExpensePerTrip)}
@@ -440,7 +435,7 @@ export const Analytics: React.FC = () => {
             </div>
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-gray-800 mb-2">
-                ခရီးစဉ်တစ်ခုလျှင် ပျမ်းမျှ အမြတ်
+                Average Profit for each route
               </h3>
               <p
                 className={`text-lg font-semibold ${
@@ -457,23 +452,23 @@ export const Analytics: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                ဝင်ငွေ ခွဲခြမ်းချက်
+                Income Analytics
               </h3>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">လမ်းကြောင်း ဝင်ငွေ:</span>
+                  <span className="text-gray-600">Route Income:</span>
                   <span className="font-medium text-green-600">
                     {formatMMK(carInsights.incomeBreakdown.route)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">ခရီးသည် ဝင်ငွေ:</span>
+                  <span className="text-gray-600">Passenger Income:</span>
                   <span className="font-medium text-green-600">
                     {formatMMK(carInsights.incomeBreakdown.passenger)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">အခြား ဝင်ငွေ:</span>
+                  <span className="text-gray-600">Other Income:</span>
                   <span className="font-medium text-green-600">
                     {formatMMK(carInsights.incomeBreakdown.other)}
                   </span>
@@ -483,35 +478,35 @@ export const Analytics: React.FC = () => {
 
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                ကုန်ကျစရိတ် ခွဲခြမ်းချက်
+                Expense Analytics
               </h3>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">လောင်စာဆီ:</span>
+                  <span className="text-gray-600">Fuel:</span>
                   <span className="font-medium text-red-600">
                     {formatMMK(carInsights.expenseBreakdown.fuel)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">ယာဉ်မောင်း လခ:</span>
+                  <span className="text-gray-600">Driver Fee:</span>
                   <span className="font-medium text-red-600">
                     {formatMMK(carInsights.expenseBreakdown.driver)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">ပြုပြင်ခြင်း:</span>
+                  <span className="text-gray-600">Repair:</span>
                   <span className="font-medium text-red-600">
                     {formatMMK(carInsights.expenseBreakdown.repair)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">ထိန်းသိမ်းခြင်း:</span>
+                  <span className="text-gray-600">Maintenance:</span>
                   <span className="font-medium text-red-600">
                     {formatMMK(carInsights.expenseBreakdown.maintenance)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">အခြား:</span>
+                  <span className="text-gray-600">Other:</span>
                   <span className="font-medium text-red-600">
                     {formatMMK(carInsights.expenseBreakdown.other)}
                   </span>
@@ -523,7 +518,7 @@ export const Analytics: React.FC = () => {
           {carInsights.mostProfitableRoute && (
             <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
               <h3 className="text-lg font-semibold text-yellow-800 mb-2">
-                အမြတ်အများဆုံး လမ်းကြောင်း
+                Most proft route
               </h3>
               <p className="text-yellow-700">
                 {carInsights.mostProfitableRoute.fromCity} →{" "}
@@ -545,9 +540,7 @@ export const Analytics: React.FC = () => {
               <TrendingUp className="h-8 w-8 text-green-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
-                စုစုပေါင်း ဝင်ငွေ
-              </p>
+              <p className="text-sm font-medium text-gray-500">Total Income</p>
               <p className="text-lg lg:text-xl font-semibold text-green-600 break-words leading-tight">
                 {formatMMK(summary.totalIncome)}
               </p>
@@ -561,9 +554,7 @@ export const Analytics: React.FC = () => {
               <TrendingDown className="h-8 w-8 text-red-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
-                စုစုပေါင်း ကုန်ကျစရိတ်
-              </p>
+              <p className="text-sm font-medium text-gray-500">Total Expense</p>
               <p className="text-lg lg:text-xl font-semibold text-red-600 break-words leading-tight">
                 {formatMMK(summary.totalExpense)}
               </p>
@@ -577,9 +568,7 @@ export const Analytics: React.FC = () => {
               <BarChart3 className="h-8 w-8 text-blue-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
-                စုစုပေါင်း အမြတ်
-              </p>
+              <p className="text-sm font-medium text-gray-500">Total Profit</p>
               <p
                 className={`text-lg lg:text-xl font-semibold break-words leading-tight ${
                   summary.profit >= 0 ? "text-green-600" : "text-red-600"
@@ -605,7 +594,7 @@ export const Analytics: React.FC = () => {
         ) : analytics.length === 0 ? (
           <div className="text-center py-12">
             <BarChart3 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">ခွဲခြမ်းရန် ဒေတာ မရှိပါ</p>
+            <p className="text-gray-500">There is no analytics</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -613,19 +602,19 @@ export const Analytics: React.FC = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ကာလ
+                    Period
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ဝင်ငွေ
+                    Income
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    ကုန်ကျစရိတ်
+                    Expense
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    အမြတ်
+                    Profit
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    အင်္ဂါရပ်များ
+                    Records
                   </th>
                 </tr>
               </thead>
